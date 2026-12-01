@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calendrier de l'Avent</title>
+  <meta name="theme-color" content="#14213d">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="neige" aria-hidden="true"></canvas>
+
+  <header class="entete">
+    <h1 id="titre">Calendrier de l'Avent</h1>
+    <p id="sous-titre" class="sous-titre"></p>
+  </header>
+
+  <main>
+    <div id="grille" class="grille" role="list"></div>
+  </main>
+
+  <footer class="pied">
+    <p id="pied"></p>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <dialog id="fenetre" aria-labelledby="fenetre-titre">
+    <article class="carte">
+      <button id="fermer" class="fermer" aria-label="Fermer">&times;</button>
+      <p id="fenetre-jour" class="carte-jour"></p>
+      <figure id="fenetre-figure" class="carte-figure" hidden>
+        <img id="fenetre-image" alt="">
+      </figure>
+      <h2 id="fenetre-titre"></h2>
+      <p id="fenetre-message" class="carte-message"></p>
+    </article>
+  </dialog>
+
+  <script src="data.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
