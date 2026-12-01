@@ -107,7 +107,7 @@ const JOURS = {
   },
   17: {
     titre: "Running à deux 🏃‍♀️",
-    message: "Aujourd'hui, sortie course à pied ensemble. J'avoue, ce n'est pas vraiment un cadeau… mais il faudra bien éliminer la case du 19 😉",
+    message: "Bon pour une sortie course à pied ensemble. J'avoue, ce n'est pas vraiment un cadeau… mais il faudra bien éliminer la case du 19 😉",
     image: "images/jour-17.jpg",
   },
   18: {
