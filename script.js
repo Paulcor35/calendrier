@@ -19,9 +19,16 @@
   const today = aujourdhui();
 
   function estDeverrouillee(jour) {
-    if (CONFIG.mode === "libre") return true;
-    return today >= new Date(CONFIG.annee, 11, jour);
-  }
+  if (CONFIG.mode === "libre") return true;
+
+  const maintenant = params.has("date")
+    ? today
+    : new Date();
+
+  const dateOuverture = new Date(CONFIG.annee, 11, jour, 8, 0, 0);
+
+  return maintenant >= dateOuverture;
+}
 
   /* ---------- Mémorisation des portes ouvertes ---------- */
   function lireOuvertes() {
