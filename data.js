@@ -1,29 +1,31 @@
 /* ============================================================
    CONTENU DU CALENDRIER — c'est le seul fichier à modifier !
    ============================================================ */
-
+ 
 const CONFIG = {
   titre: "Calendrier de l'Avent",
   sousTitre: "Une petite surprise chaque jour, rien que pour toi",
   pied: "Fait avec ❤️",
   annee: 2026,
-
+ 
   // "strict" : une porte ne s'ouvre qu'à partir de sa date (1er au 24 décembre)
   // "libre"  : toutes les portes sont ouvrables tout de suite (pratique pour tester)
-  mode: "strict",
-
+  mode: "libre",
+ 
   // true : les portes sont disposées dans le désordre (comme un vrai calendrier)
   melanger: false,
 };
-
+ 
 /* Pour chaque jour :
    - titre   : petit titre (facultatif)
    - message : ton message (les retours à la ligne sont conservés)
    - image   : chemin vers une image dans le dossier images/ (facultatif)
    - alt     : description de l'image pour l'accessibilité (facultatif)
-
+   - plus    : bouton facultatif qui ouvre une 2e pop-up, sous la forme
+               plus: { bouton: "En découvrir plus", titre: "...", message: "..." }
+ 
    Si l'image est absente ou introuvable, seul le texte s'affiche. */
-
+ 
 const JOURS = {
   1: {
     titre: "Un petit massage offert 💆",
@@ -37,8 +39,14 @@ const JOURS = {
   },
   3: {
     titre: "Pour toi",
-    message: "Que penses tu de ma nouvelle déco de salle de bain 😏 ? (PS : Tout ne se partage pas avec Yaëlle, on a dit !)",
+    message: "Que penses tu de ma nouvelle déco de salle de bain ? (PS : Tout ne se partage pas avec Yaëlle, on a dit !)",
     image: "images/jour-03.jpg",
+    // Bouton facultatif : n'apparaît que sur les jours qui ont un bloc "plus".
+    plus: {
+      bouton: "En découvrir plus 😏",
+      titre: "HUMMMMM",
+      message: "Je vois tu es une petite coquine enfaite 😂😂😂",
+    },
   },
   4: {
     titre: "Ma plus belle surprise",

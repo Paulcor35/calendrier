@@ -1,10 +1,10 @@
 (() => {
   "use strict";
-
+ 
   const params = new URLSearchParams(location.search);
   const MOIS = "décembre";
   const CLE_STOCKAGE = `calendrier-avent-${CONFIG.annee}`;
-
+ 
   /* ---------- Date du jour (avec ?date=AAAA-MM-JJ pour tester) ---------- */
   function aujourdhui() {
     const test = params.get("date");
@@ -15,21 +15,14 @@
     const n = new Date();
     return new Date(n.getFullYear(), n.getMonth(), n.getDate());
   }
-
+ 
   const today = aujourdhui();
-
+ 
   function estDeverrouillee(jour) {
-  if (CONFIG.mode === "libre") return true;
-
-  const maintenant = params.has("date")
-    ? today
-    : new Date();
-
-  const dateOuverture = new Date(CONFIG.annee, 11, jour, 8, 0, 0);
-
-  return maintenant >= dateOuverture;
-}
-
+    if (CONFIG.mode === "libre") return true;
+    return today >= new Date(CONFIG.annee, 11, jour);
+  }
+ 
   /* ---------- Mémorisation des portes ouvertes ---------- */
   function lireOuvertes() {
     try {
@@ -38,15 +31,15 @@
       return new Set();
     }
   }
-
+ 
   function sauverOuvertes(set) {
     try {
       localStorage.setItem(CLE_STOCKAGE, JSON.stringify([...set]));
     } catch (e) { /* stockage indisponible : on ignore */ }
   }
-
+ 
   const ouvertes = lireOuvertes();
-
+ 
   /* ---------- Éléments ---------- */
   const grille = document.getElementById("grille");
   const fenetre = document.getElementById("fenetre");
@@ -56,13 +49,18 @@
   const elFigure = document.getElementById("fenetre-figure");
   const elImage = document.getElementById("fenetre-image");
   const toast = document.getElementById("toast");
-
+  const boutonPlus = document.getElementById("bouton-plus");
+  const fenetrePlus = document.getElementById("fenetre-plus");
+  const plusTitre = document.getElementById("plus-titre");
+  const plusMessage = document.getElementById("plus-message");
+  let contenuPlus = null;
+ 
   /* ---------- Textes généraux ---------- */
   document.title = CONFIG.titre;
   document.getElementById("titre").textContent = CONFIG.titre;
   document.getElementById("sous-titre").textContent = CONFIG.sousTitre || "";
   document.getElementById("pied").textContent = CONFIG.pied || "";
-
+ 
   /* ---------- Ordre des portes (mélange stable, facultatif) ---------- */
   function ordreDesJours() {
     const jours = Array.from({ length: 24 }, (_, i) => i + 1);
@@ -78,7 +76,7 @@
     }
     return jours;
   }
-
+ 
   /* ---------- Grille ---------- */
   function majPorte(bouton, jour) {
     const deverrouillee = estDeverrouillee(jour);
@@ -95,9 +93,9 @@
         : `Jour ${jour}, à ouvrir`
     );
   }
-
+ 
   const portes = new Map();
-
+ 
   ordreDesJours().forEach((jour) => {
     const b = document.createElement("button");
     b.type = "button";
@@ -109,7 +107,7 @@
     portes.set(jour, b);
     grille.appendChild(b);
   });
-
+ 
   /* ---------- Interactions ---------- */
   function afficherToast(texte) {
     toast.textContent = texte;
@@ -117,7 +115,7 @@
     clearTimeout(afficherToast.t);
     afficherToast.t = setTimeout(() => toast.classList.remove("visible"), 2600);
   }
-
+ 
   function cliquer(jour, bouton) {
     if (!estDeverrouillee(jour)) {
       bouton.classList.remove("secousse");
@@ -131,13 +129,13 @@
     sauverOuvertes(ouvertes);
     majPorte(bouton, jour);
   }
-
+ 
   function ouvrir(jour) {
     const contenu = JOURS[jour] || {};
     elJour.textContent = `${jour} ${MOIS}`;
     elTitre.textContent = contenu.titre || `Jour ${jour}`;
     elMessage.textContent = contenu.message || "";
-
+ 
     if (contenu.image) {
       elFigure.hidden = false;
       elImage.alt = contenu.alt || contenu.titre || "";
@@ -147,23 +145,47 @@
       elFigure.hidden = true;
       elImage.removeAttribute("src");
     }
-
+ 
+    // Bouton facultatif "En découvrir plus" (uniquement si le jour a un bloc "plus")
+    contenuPlus = contenu.plus || null;
+    if (contenuPlus) {
+      boutonPlus.textContent = contenuPlus.bouton || "En découvrir plus";
+      boutonPlus.hidden = false;
+    } else {
+      boutonPlus.hidden = true;
+    }
+ 
     if (typeof fenetre.showModal === "function") fenetre.showModal();
     else fenetre.setAttribute("open", "");
   }
-
+ 
+  function ouvrirPlus() {
+    if (!contenuPlus) return;
+    plusTitre.textContent = contenuPlus.titre || "";
+    plusMessage.textContent = contenuPlus.message || "";
+    if (typeof fenetrePlus.showModal === "function") fenetrePlus.showModal();
+    else fenetrePlus.setAttribute("open", "");
+  }
+ 
+  boutonPlus.addEventListener("click", ouvrirPlus);
+ 
   document.getElementById("fermer").addEventListener("click", () => fenetre.close());
   fenetre.addEventListener("click", (e) => {
     if (e.target === fenetre) fenetre.close(); // clic sur le fond
   });
-
+ 
+  document.getElementById("fermer-plus").addEventListener("click", () => fenetrePlus.close());
+  fenetrePlus.addEventListener("click", (e) => {
+    if (e.target === fenetrePlus) fenetrePlus.close();
+  });
+ 
   /* ---------- Neige discrète ---------- */
   (function neige() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const canvas = document.getElementById("neige");
     const ctx = canvas.getContext("2d");
     let L, H, flocons;
-
+ 
     function init() {
       L = canvas.width = window.innerWidth;
       H = canvas.height = window.innerHeight;
@@ -176,7 +198,7 @@
         d: Math.random() * Math.PI * 2,
       }));
     }
-
+ 
     function dessiner() {
       ctx.clearRect(0, 0, L, H);
       ctx.fillStyle = "rgba(255,255,255,.8)";
@@ -191,9 +213,10 @@
       });
       requestAnimationFrame(dessiner);
     }
-
+ 
     window.addEventListener("resize", init);
     init();
     dessiner();
   })();
 })();
+ 

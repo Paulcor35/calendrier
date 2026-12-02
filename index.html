@@ -9,22 +9,22 @@
 </head>
 <body>
   <canvas id="neige" aria-hidden="true"></canvas>
-
+ 
   <header class="entete">
     <h1 id="titre">Calendrier de l'Avent</h1>
     <p id="sous-titre" class="sous-titre"></p>
   </header>
-
+ 
   <main>
     <div id="grille" class="grille" role="list"></div>
   </main>
-
+ 
   <footer class="pied">
     <p id="pied"></p>
   </footer>
-
+ 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-
+ 
   <dialog id="fenetre" aria-labelledby="fenetre-titre">
     <article class="carte">
       <button id="fermer" class="fermer" aria-label="Fermer">&times;</button>
@@ -34,10 +34,20 @@
       </figure>
       <h2 id="fenetre-titre"></h2>
       <p id="fenetre-message" class="carte-message"></p>
+      <button id="bouton-plus" class="bouton-plus" type="button" hidden></button>
     </article>
   </dialog>
-
+ 
+  <dialog id="fenetre-plus" aria-labelledby="plus-titre">
+    <article class="carte">
+      <button id="fermer-plus" class="fermer" aria-label="Fermer">&times;</button>
+      <h2 id="plus-titre"></h2>
+      <p id="plus-message" class="carte-message"></p>
+    </article>
+  </dialog>
+ 
   <script src="data.js"></script>
   <script src="script.js"></script>
 </body>
 </html>
+ 
