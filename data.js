@@ -42,7 +42,7 @@ const JOURS = {
   },
   4: {
     titre: "Ma plus belle surprise",
-    message: "Tu es la plus belle surprise de mon année, et pourtant je suis officiellement diplômé.",
+    message: "Tu es la plus belle surprise de mon année, et pourtant je suis officiellement diplômé (j'étais un peu attaqué sur cette photo 😅).",
     image: "images/jour-04.jpg",
   },
   5: {
