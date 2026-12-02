@@ -37,7 +37,7 @@ const JOURS = {
   },
   3: {
     titre: "Pour toi",
-    message: "Avec toi, même un jeudi matin a un petit goût de vacances. Surtout quand je sais que j'ai cette photo dans ma galerie !",
+    message: "Que penses tu de ma nouvelle déco de salle de bain 😏 ? (PS : Tout ne se partage pas avec Yaëlle, on a dit !)",
     image: "images/jour-03.jpg",
   },
   4: {
@@ -56,14 +56,14 @@ const JOURS = {
     image: "images/jour-06.jpg",
   },
   7: {
+    titre: "Pour toi",
+    message: "Avec toi, même un lundi matin a un petit goût de vacances. Surtout quand je sais que j'ai cette photo dans ma galerie !",
+    image: "images/jour-08.jpg",
+  },
+  8: {
     titre: "Tuto : Comment ne pas doser",
     message: "Moi et mon pote qui matons la meuf trop fraîche qui ouvre sa nouvelle case du jour : « Oh, c'est toi ! »",
     image: "images/jour-07.jpg",
-  },
-  8: {
-    titre: "Un peu de chance",
-    message: "Littéralement ce que je ressens quand je suis avec toi, de la plénitude !",
-    image: "images/jour-08.jpg",
   },
   9: {
     titre: "Dîner en amoureux 🕯️",
@@ -102,7 +102,7 @@ const JOURS = {
   },
   16: {
     titre: "Une devinette",
-    message: "Je n'ai pas de voix, pourtant je dis « je pense à toi ».\nJe n'ai pas de parfum de marque, pourtant tu me sentiras de loin.\nJse fais plaisir sans un bruit.\nQui suis-je ?\n\nRéponse à découvrir aujourd'hui…",
+    message: "Je n'ai pas de voix, pourtant je dis « je pense à toi ».\nJe n'ai pas de parfum de marque, pourtant tu me sentiras de loin.\nJe fais plaisir sans un bruit.\nQui suis-je ?\n\nRéponse à découvrir aujourd'hui…",
     image: "images/jour-16.jpg",
   },
   17: {
