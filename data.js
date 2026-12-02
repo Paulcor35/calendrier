@@ -58,12 +58,12 @@ const JOURS = {
   7: {
     titre: "Pour toi",
     message: "Avec toi, même un lundi matin a un petit goût de vacances. Surtout quand je sais que j'ai cette photo dans ma galerie !",
-    image: "images/jour-08.jpg",
+    image: "images/jour-07.jpg",
   },
   8: {
     titre: "Tuto : Comment ne pas doser",
     message: "Moi et mon pote qui matons la meuf trop fraîche qui ouvre sa nouvelle case du jour : « Oh, c'est toi ! »",
-    image: "images/jour-07.jpg",
+    image: "images/jour-08.jpg",
   },
   9: {
     titre: "Dîner en amoureux 🕯️",
