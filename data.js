@@ -145,7 +145,7 @@ const JOURS = {
   },
   23: {
     titre: "Le plus beau cadeau",
-    message: "Demain, c'est Noël, mais mon plus beau cadeau, je l'ai déjà : c'est toi.",
+    message: "Noël approche, mais mon plus beau cadeau, je l'ai déjà : c'est toi.",
     image: "images/jour-23.jpg",
   },
   24: {
