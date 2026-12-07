@@ -10,17 +10,17 @@
     const test = params.get("date");
     if (test && /^\d{4}-\d{2}-\d{2}$/.test(test)) {
       const [a, m, j] = test.split("-").map(Number);
-      return new Date(a, m - 1, j);
+      return new Date(a, m - 1, j, 23, 59); // ?date= : toute la journée est considérée écoulée
     }
-    const n = new Date();
-    return new Date(n.getFullYear(), n.getMonth(), n.getDate());
+    return new Date();
   }
 
-  const today = aujourdhui();
+  // Heure d'ouverture des portes (0 = minuit, 8 = 8 h du matin)
+  const HEURE_OUVERTURE = Number.isFinite(CONFIG.heureOuverture) ? CONFIG.heureOuverture : 0;
 
   function estDeverrouillee(jour) {
     if (CONFIG.mode === "libre") return true;
-    return today >= new Date(CONFIG.annee, 11, jour);
+    return aujourdhui() >= new Date(CONFIG.annee, 11, jour, HEURE_OUVERTURE, 0);
   }
 
   /* ---------- Mémorisation des portes ouvertes ---------- */
@@ -133,7 +133,8 @@
       bouton.classList.remove("secousse");
       void bouton.offsetWidth; // relance l'animation
       bouton.classList.add("secousse");
-      afficherToast(`Patience… cette porte s'ouvrira le ${jour} ${MOIS} 🎄`);
+      const heure = HEURE_OUVERTURE > 0 ? ` à ${HEURE_OUVERTURE} h` : "";
+      afficherToast(`Patience… cette porte s'ouvrira le ${jour} ${MOIS}${heure} 🎄`);
       return;
     }
     ouvrir(jour);

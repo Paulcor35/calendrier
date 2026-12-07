@@ -7,6 +7,9 @@ const CONFIG = {
   sousTitre: "Une petite surprise chaque jour, rien que pour toi",
   pied: "Fait avec ❤️",
   annee: 2026,
+
+  // Heure d'ouverture des portes : 0 = minuit, 8 = 8 h du matin (heure de l'appareil)
+  heureOuverture: 8,
  
   // "strict" : une porte ne s'ouvre qu'à partir de sa date (1er au 24 décembre)
   // "libre"  : toutes les portes sont ouvrables tout de suite (pratique pour tester)
@@ -78,10 +81,10 @@ const JOURS = {
     surprise: {
       bouton: "Générer la surprise",
       attente: "Génération de ta surprise…",
-      delai: 5000, // durée d'attente en millisecondes (3000 = 3 secondes)
+      delai: 3000, // durée d'attente en millisecondes (3000 = 3 secondes)
       image: "images/bonus-08.jpg",
       alt: "Image bonus du jour 8",
-      message: "Surprise ! À défaut d’avoir été présente, voilà à quoi ça aurait pu ressembler. Je suis fan perso !",
+      message: "Surprise ! Voici ton image bonus 🎁 (à remplacer par ton message).",
       boutonTelecharger: "Télécharger l'image",
       nomFichier: "surprise.jpg",
     },
@@ -154,7 +157,7 @@ const JOURS = {
   22: {
     titre: "Un week-end en amoureux 💕",
     message: "Bon pour un week-end rien que tous les deux. Plus qu'à trouver la destination.",
-    image: "images/jour-22.jpg",
+    image: "images/jour-24.jpg",
   },
   23: {
     titre: "Le plus beau cadeau",
@@ -164,6 +167,6 @@ const JOURS = {
   24: {
     titre: "Surprise !!",
     message: "Bon pour un petit cadeau à recevoir aujourd'hui. Ne cherche pas, c'est déjà bien caché. Plus qu'à me demander où !",
-    image: "images/jour-24.jpg",
+    image: "images/jour-22.jpg",
   },
 };
