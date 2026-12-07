@@ -10,7 +10,7 @@ const CONFIG = {
  
   // "strict" : une porte ne s'ouvre qu'à partir de sa date (1er au 24 décembre)
   // "libre"  : toutes les portes sont ouvrables tout de suite (pratique pour tester)
-  mode: "strict",
+  mode: "libre",
  
   // true : les portes sont disposées dans le désordre (comme un vrai calendrier)
   melanger: false,
@@ -23,6 +23,8 @@ const CONFIG = {
    - alt     : description de l'image pour l'accessibilité (facultatif)
    - plus    : bouton facultatif qui ouvre une 2e pop-up, sous la forme
                plus: { bouton: "En découvrir plus", titre: "...", message: "..." }
+   - surprise : bouton facultatif « Générer la surprise » : attente, puis image bonus,
+               message et bouton de téléchargement. Voir le jour 8 pour un exemple.
  
    Si l'image est absente ou introuvable, seul le texte s'affiche. */
  
@@ -72,6 +74,17 @@ const JOURS = {
     titre: "Tuto : Comment ne pas doser",
     message: "Moi et mon pote qui matons la meuf trop fraîche qui ouvre sa nouvelle case du jour : « Oh, c'est toi ! »",
     image: "images/jour-08.jpg",
+    // Surprise facultative : bouton, attente, image bonus + message, téléchargement.
+    surprise: {
+      bouton: "Générer la surprise",
+      attente: "Génération de ta surprise…",
+      delai: 5000, // durée d'attente en millisecondes (3000 = 3 secondes)
+      image: "images/bonus-08.jpg",
+      alt: "Image bonus du jour 8",
+      message: "Surprise ! À défaut d’avoir été présente, voilà à quoi ça aurait pu ressembler. Je suis fan perso !",
+      boutonTelecharger: "Télécharger l'image",
+      nomFichier: "surprise.jpg",
+    },
   },
   9: {
     titre: "Dîner en amoureux 🕯️",
@@ -141,7 +154,7 @@ const JOURS = {
   22: {
     titre: "Un week-end en amoureux 💕",
     message: "Bon pour un week-end rien que tous les deux. Plus qu'à trouver la destination.",
-    image: "images/jour-24.jpg",
+    image: "images/jour-22.jpg",
   },
   23: {
     titre: "Le plus beau cadeau",
@@ -151,6 +164,6 @@ const JOURS = {
   24: {
     titre: "Surprise !!",
     message: "Bon pour un petit cadeau à recevoir aujourd'hui. Ne cherche pas, c'est déjà bien caché. Plus qu'à me demander où !",
-    image: "images/jour-22.jpg",
+    image: "images/jour-24.jpg",
   },
 };

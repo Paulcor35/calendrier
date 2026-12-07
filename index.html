@@ -35,6 +35,21 @@
       <h2 id="fenetre-titre"></h2>
       <p id="fenetre-message" class="carte-message"></p>
       <button id="bouton-plus" class="bouton-plus" type="button" hidden></button>
+ 
+      <div id="zone-surprise" class="zone-surprise" hidden>
+        <button id="bouton-surprise" class="bouton-plus" type="button"></button>
+        <p id="surprise-attente" class="surprise-attente" role="status" hidden>
+          <span class="spinner" aria-hidden="true"></span>
+          <span id="surprise-attente-texte"></span>
+        </p>
+        <div id="surprise-resultat" class="surprise-resultat" aria-live="polite" hidden>
+          <figure id="surprise-figure" class="carte-figure">
+            <img id="surprise-image" alt="">
+          </figure>
+          <p id="surprise-message" class="carte-message"></p>
+          <a id="surprise-telecharger" class="bouton-plus" download></a>
+        </div>
+      </div>
     </article>
   </dialog>
  
