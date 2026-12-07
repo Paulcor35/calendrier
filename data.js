@@ -10,7 +10,7 @@ const CONFIG = {
  
   // "strict" : une porte ne s'ouvre qu'à partir de sa date (1er au 24 décembre)
   // "libre"  : toutes les portes sont ouvrables tout de suite (pratique pour tester)
-  mode: "libre",
+  mode: "strict",
  
   // true : les portes sont disposées dans le désordre (comme un vrai calendrier)
   melanger: false,
