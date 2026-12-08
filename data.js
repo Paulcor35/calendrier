@@ -84,7 +84,7 @@ const JOURS = {
       delai: 3000, // durée d'attente en millisecondes (3000 = 3 secondes)
       image: "images/bonus-08.jpg",
       alt: "Image bonus du jour 8",
-      message: "Surprise ! Voici ton image bonus 🎁 (à remplacer par ton message).",
+      message: "Surprise ! À défaut d’avoir été présente, voilà à quoi ça aurait pu ressembler. Je suis fan !",
       boutonTelecharger: "Télécharger l'image",
       nomFichier: "surprise.jpg",
     },
