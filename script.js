@@ -67,6 +67,18 @@
   let contenuSurprise = null;
   let minuterieSurprise = null;
 
+  const zoneChoix = document.getElementById("zone-choix");
+  const choixIntro = document.getElementById("choix-intro");
+  const choixListe = document.getElementById("choix-liste");
+  const choixValider = document.getElementById("choix-valider");
+  const choixConfirmation = document.getElementById("choix-confirmation");
+  const choixRecap = document.getElementById("choix-recap");
+  const choixEnvoyer = document.getElementById("choix-envoyer");
+  const choixModifier = document.getElementById("choix-modifier");
+  let contenuChoix = null;
+  let jourChoix = null;
+  let selection = null;
+
   /* ---------- Textes généraux ---------- */
   document.title = CONFIG.titre;
   document.getElementById("titre").textContent = CONFIG.titre;
@@ -169,6 +181,7 @@
     }
 
     preparerSurprise(contenu.surprise);
+    preparerChoix(contenu.choix, jour);
 
     if (typeof fenetre.showModal === "function") fenetre.showModal();
     else fenetre.setAttribute("open", "");
@@ -252,6 +265,142 @@
     }
   });
   fenetre.addEventListener("close", reinitialiserSurprise);
+
+  /* ---------- Choix dans une liste (ex. restaurants) ---------- */
+  function cleChoix(jour) {
+    return `${CLE_STOCKAGE}-choix-${jour}`;
+  }
+
+  function lireChoix(jour) {
+    try { return localStorage.getItem(cleChoix(jour)); } catch (e) { return null; }
+  }
+
+  function sauverChoix(jour, valeur) {
+    try { localStorage.setItem(cleChoix(jour), valeur); } catch (e) { /* ignoré */ }
+  }
+
+  function marquerChoix(radio) {
+    choixListe.querySelectorAll(".choix-option").forEach((o) => {
+      o.classList.toggle("coche", o.contains(radio) && radio.checked);
+    });
+  }
+
+  function montrerListe() {
+    choixIntro.hidden = false;
+    choixListe.hidden = false;
+    choixValider.hidden = false;
+    choixConfirmation.hidden = true;
+  }
+
+  function afficherConfirmation(nom) {
+    selection = nom;
+    choixIntro.hidden = true;
+    choixListe.hidden = true;
+    choixValider.hidden = true;
+    choixRecap.textContent = (contenuChoix.confirmation || "Ton choix : {choix}").replace("{choix}", nom);
+    choixConfirmation.hidden = false;
+  }
+
+  function preparerChoix(c, jour) {
+    contenuChoix = c || null;
+    jourChoix = jour;
+    selection = null;
+    if (!c) {
+      zoneChoix.hidden = true;
+      return;
+    }
+    zoneChoix.hidden = false;
+    choixIntro.textContent = c.intro || "Fais ton choix :";
+    choixListe.querySelectorAll(".choix-option").forEach((n) => n.remove());
+
+    (c.options || []).forEach((opt) => {
+      const label = document.createElement("label");
+      label.className = "choix-option";
+      const radio = document.createElement("input");
+      radio.type = "radio";
+      radio.name = `choix-${jour}`;
+      radio.value = opt.nom;
+      radio.addEventListener("change", () => {
+        selection = opt.nom;
+        choixValider.disabled = false;
+        marquerChoix(radio);
+      });
+      const texte = document.createElement("span");
+      texte.className = "choix-texte";
+      const nom = document.createElement("strong");
+      nom.textContent = opt.nom;
+      texte.appendChild(nom);
+      if (opt.description) {
+        const d = document.createElement("small");
+        d.textContent = opt.description;
+        texte.appendChild(d);
+      }
+      label.append(radio, texte);
+      choixListe.appendChild(label);
+    });
+
+    choixValider.textContent = c.boutonValider || "Valider mon choix";
+    choixValider.disabled = true;
+    choixEnvoyer.textContent = c.boutonEnvoyer || "Envoyer mon choix";
+
+    const deja = lireChoix(jour);
+    if (deja && (c.options || []).some((o) => o.nom === deja)) afficherConfirmation(deja);
+    else montrerListe();
+  }
+
+  choixValider.addEventListener("click", () => {
+    if (!selection) return;
+    sauverChoix(jourChoix, selection);
+    afficherConfirmation(selection);
+  });
+
+  choixModifier.addEventListener("click", () => {
+    montrerListe();
+    // on recoche l'ancien choix pour qu'elle puisse le garder ou en changer
+    const radio = [...choixListe.querySelectorAll("input")].find((r) => r.value === selection);
+    if (radio) {
+      radio.checked = true;
+      marquerChoix(radio);
+      choixValider.disabled = false;
+    }
+  });
+
+  // Envoi : message prérempli (SMS ou WhatsApp si un numéro est indiqué dans data.js),
+  // sinon menu de partage du téléphone, sinon copie dans le presse-papiers.
+  choixEnvoyer.addEventListener("click", async () => {
+    if (!contenuChoix || !selection) return;
+    const envoi = contenuChoix.envoi || {};
+    const texte = (envoi.message || "Mon choix : {choix}").replace("{choix}", selection);
+    const numero = String(envoi.numero || "").replace(/[^\d+]/g, "");
+
+    if (numero) {
+      const url = envoi.canal === "whatsapp"
+        ? `https://wa.me/${numero.replace(/^\+/, "")}?text=${encodeURIComponent(texte)}`
+        : `sms:${numero}?&body=${encodeURIComponent(texte)}`;
+      const lien = document.createElement("a");
+      lien.href = url;
+      if (envoi.canal === "whatsapp") { lien.target = "_blank"; lien.rel = "noopener"; }
+      document.body.appendChild(lien);
+      lien.click();
+      lien.remove();
+      return;
+    }
+
+    if (navigator.share) {
+      try {
+        await navigator.share({ text: texte });
+        return;
+      } catch (err) {
+        if (err && err.name === "AbortError") return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(texte);
+      afficherToast("Message copié : colle-le dans vos messages 💌");
+    } catch (err) {
+      afficherToast(texte);
+    }
+  });
 
   function ouvrirPlus() {
     if (!contenuPlus) return;

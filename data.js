@@ -28,6 +28,8 @@ const CONFIG = {
                plus: { bouton: "En découvrir plus", titre: "...", message: "..." }
    - surprise : bouton facultatif « Générer la surprise » : attente, puis image bonus,
                message et bouton de téléchargement. Voir le jour 8 pour un exemple.
+   - choix   : liste d'options à choisir (ex. restaurants) puis envoi du choix par
+               message. Voir le jour 10 pour un exemple.
  
    Si l'image est absente ou introuvable, seul le texte s'affiche. */
  
@@ -84,7 +86,7 @@ const JOURS = {
       delai: 3000, // durée d'attente en millisecondes (3000 = 3 secondes)
       image: "images/bonus-08.jpg",
       alt: "Image bonus du jour 8",
-      message: "Surprise ! À défaut d’avoir été présente, voilà à quoi ça aurait pu ressembler. Je suis fan !",
+      message: "Surprise ! Voici ton image bonus 🎁 (à remplacer par ton message).",
       boutonTelecharger: "Télécharger l'image",
       nomFichier: "surprise.jpg",
     },
@@ -96,8 +98,28 @@ const JOURS = {
   },
   10: {
     titre: "Déjà dix !",
-    message: "Dix portes ouvertes, et je ne me lasse toujours pas de toi.",
+    message: "Dix portes ouvertes, et je ne me lasse toujours pas de toi. Demain soir, c'est restaurant : à toi de choisir où on va 👇",
     image: "images/jour-10.jpg",
+    // Choix dans une liste : elle choisit, puis envoie son choix par message.
+    choix: {
+      intro: "Où veux-tu aller demain soir ?",
+      options: [
+        { nom: "Crêperie La Rozell", description: "Crêperie préférée de Aurel !" },
+        { nom: "Mono pizza napolitaine", description: "Restaurant italien avec de très belles pizzas !" },
+        { nom: "Ikimasho", description: "Restaurant japonais avec une ambiance typique !" },
+        { nom: "Sipario", description: "Restaurant italien avec des plats plus typiques !" },
+      ],
+      boutonValider: "Valider mon choix",
+      confirmation: "Super choix : {choix} ! Plus qu'à me le dire 💌",
+      boutonEnvoyer: "Envoyer mon choix",
+      // Envoi du choix. Laisse numero vide pour qu'elle choisisse elle-même le destinataire
+      // (menu de partage du téléphone). Sinon : numero: "+33612345678", canal: "sms" ou "whatsapp".
+      envoi: {
+        canal: "sms",
+        numero: "",
+        message: "Mon choix pour demain soir : {choix} 🍽️",
+      },
+    },
   },
   11: {
     titre: "Restaurant à deux 🍽️",
