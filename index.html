@@ -63,6 +63,16 @@
           <button id="choix-modifier" class="lien-discret" type="button">Changer mon choix</button>
         </div>
       </div>
+
+      <div id="zone-devinette" class="zone-devinette" hidden>
+        <form id="devinette-form" class="devinette-form" autocomplete="off">
+          <label for="devinette-champ" class="sr-only">Ta réponse</label>
+          <input id="devinette-champ" class="devinette-champ" type="text" autocomplete="off" autocapitalize="none" spellcheck="false">
+          <button id="devinette-valider" class="bouton-plus" type="submit"></button>
+        </form>
+        <p id="devinette-retour" class="devinette-retour" role="status" aria-live="polite" hidden></p>
+        <button id="devinette-revoir" class="bouton-plus" type="button" hidden></button>
+      </div>
     </article>
   </dialog>
 
@@ -71,6 +81,17 @@
       <button id="fermer-plus" class="fermer" aria-label="Fermer">&times;</button>
       <h2 id="plus-titre"></h2>
       <p id="plus-message" class="carte-message"></p>
+    </article>
+  </dialog>
+
+  <dialog id="fenetre-bravo" aria-labelledby="bravo-titre">
+    <article class="carte">
+      <button id="fermer-bravo" class="fermer" aria-label="Fermer">&times;</button>
+      <h2 id="bravo-titre"></h2>
+      <figure id="bravo-figure" class="carte-figure" hidden>
+        <img id="bravo-image" alt="">
+      </figure>
+      <p id="bravo-message" class="carte-message"></p>
     </article>
   </dialog>
 

@@ -30,6 +30,8 @@ const CONFIG = {
                message et bouton de téléchargement. Voir le jour 8 pour un exemple.
    - choix   : liste d'options à choisir (ex. restaurants) puis envoi du choix par
                message. Voir le jour 10 pour un exemple.
+   - devinette : zone de réponse : si la réponse est bonne, une pop-up « Bravo » s'affiche
+               avec une nouvelle image. Voir le jour 11 pour un exemple.
  
    Si l'image est absente ou introuvable, seul le texte s'affiche. */
  
@@ -122,9 +124,26 @@ const JOURS = {
     },
   },
   11: {
-    titre: "Restaurant à deux 🍽️",
-    message: "Réserve ta soirée : on va au restaurant, rien que toi et moi. Tu choisis la table, je m'occupe du reste.",
+    titre: "Devinette : Cadeau à la clée",
+    message: "Je suis née pour imiter ce qui existait avant moi,\nJe transforme sans détruire,\nJe me vide sans jamais me renverser,\nEt pour me redonner vie, deux ressources sont nécessaires.\n Qui suis-je ?\n\nRéponse à découvrir demain…",
     image: "images/jour-11.jpg",
+    // Zone de réponse : si la réponse est bonne, une pop-up « Bravo » s'affiche avec une image.
+    devinette: {
+      // Réponses acceptées (majuscules, accents, articles et petites fautes de frappe sont tolérés).
+      // Ajoute des variantes si besoin, par exemple ["bougie", "bougie parfumée"].
+      reponses: ["CE", "ce", "cigarette électronique", "cigarette electronique", "puff", "puf"],
+      tolerance: 0, // nombre de fautes de frappe acceptées (0 = réponse exacte)
+      placeholder: "Ta réponse…",
+      boutonValider: "Valider",
+      erreur: "Ce n'est pas ça… essaie encore 🤔",
+      boutonRevoir: "Revoir mon bravo 🎉",
+      bravo: {
+        titre: "Bravo ! 🎉",
+        message: "Plus qu'à choisir ton arômes préféré pour ta nouvelle puff !",
+        image: "images/bravo-11.jpg",
+        alt: "Image de félicitations",
+      },
+    },
   },
   12: {
     titre: "Soirée Miss France !! 👑",

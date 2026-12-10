@@ -182,6 +182,7 @@
 
     preparerSurprise(contenu.surprise);
     preparerChoix(contenu.choix, jour);
+    preparerDevinette(contenu.devinette, jour);
 
     if (typeof fenetre.showModal === "function") fenetre.showModal();
     else fenetre.setAttribute("open", "");
@@ -400,6 +401,153 @@
     } catch (err) {
       afficherToast(texte);
     }
+  });
+
+  /* ---------- Devinette : zone de réponse + pop-up « Bravo » ---------- */
+  const zoneDevinette = document.getElementById("zone-devinette");
+  const devinetteForm = document.getElementById("devinette-form");
+  const devinetteChamp = document.getElementById("devinette-champ");
+  const devinetteValider = document.getElementById("devinette-valider");
+  const devinetteRetour = document.getElementById("devinette-retour");
+  const devinetteRevoir = document.getElementById("devinette-revoir");
+  const fenetreBravo = document.getElementById("fenetre-bravo");
+  const bravoTitre = document.getElementById("bravo-titre");
+  const bravoFigure = document.getElementById("bravo-figure");
+  const bravoImage = document.getElementById("bravo-image");
+  const bravoMessage = document.getElementById("bravo-message");
+  let contenuDevinette = null;
+  let jourDevinette = null;
+
+  // Met le texte en minuscules, sans accents, sans ponctuation, sans article au début.
+  function normaliser(texte) {
+    let t = String(texte)
+      .toLowerCase()
+      .replace(/œ/g, "oe")
+      .replace(/æ/g, "ae")
+      .normalize("NFD")
+      .replace(/[̀-ͯ]/g, "")
+      .replace(/[^a-z0-9]+/g, " ")
+      .trim();
+    for (let i = 0; i < 2; i++) {
+      t = t.replace(/^(le|la|les|l|un|une|des|du|de|d|mon|ma|ce|cette|c est|c) /, "");
+    }
+    return t;
+  }
+
+  // Distance de Levenshtein : nombre de fautes de frappe entre deux mots
+  function distance(a, b) {
+    if (!a.length) return b.length;
+    if (!b.length) return a.length;
+    let prec = Array.from({ length: b.length + 1 }, (_, j) => j);
+    for (let i = 1; i <= a.length; i++) {
+      const cur = [i];
+      for (let j = 1; j <= b.length; j++) {
+        cur[j] = Math.min(prec[j] + 1, cur[j - 1] + 1, prec[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      }
+      prec = cur;
+    }
+    return prec[b.length];
+  }
+
+  function estBonneReponse(saisie, d) {
+    const s = normaliser(saisie);
+    if (!s) return false;
+    const tolerance = typeof d.tolerance === "number" ? d.tolerance : 1;
+    const mots = s.split(" ");
+    return (d.reponses || []).some((r) => {
+      const attendu = normaliser(r);
+      if (!attendu) return false;
+      if (s === attendu) return true;
+      // Faute de frappe tolérée sur les réponses assez longues (5 lettres et plus)
+      if (attendu.length >= 5 && distance(s, attendu) <= tolerance) return true;
+      // Réponse noyée dans une phrase (« je pense que c'est une bougie »)
+      if (!attendu.includes(" ")) {
+        return mots.some((m) => m === attendu || (attendu.length >= 5 && distance(m, attendu) <= tolerance));
+      }
+      return false;
+    });
+  }
+
+  function cleDevinette(jour) {
+    return `${CLE_STOCKAGE}-devinette-${jour}`;
+  }
+
+  function devinetteResolue(jour) {
+    try { return localStorage.getItem(cleDevinette(jour)) === "1"; } catch (e) { return false; }
+  }
+
+  function memoriserDevinette(jour) {
+    try { localStorage.setItem(cleDevinette(jour), "1"); } catch (e) { /* ignoré */ }
+  }
+
+  function preparerDevinette(d, jour) {
+    contenuDevinette = d || null;
+    jourDevinette = jour;
+    if (!d) {
+      zoneDevinette.hidden = true;
+      return;
+    }
+    zoneDevinette.hidden = false;
+    devinetteChamp.value = "";
+    devinetteChamp.placeholder = d.placeholder || "Ta réponse…";
+    devinetteChamp.classList.remove("erreur", "secousse");
+    devinetteValider.textContent = d.boutonValider || "Valider";
+    devinetteRevoir.textContent = d.boutonRevoir || "Revoir mon bravo 🎉";
+    devinetteRetour.hidden = true;
+    const resolue = devinetteResolue(jour);
+    devinetteForm.hidden = resolue;
+    devinetteRevoir.hidden = !resolue;
+  }
+
+  function ouvrirBravo() {
+    const b = (contenuDevinette && contenuDevinette.bravo) || {};
+    bravoTitre.textContent = b.titre || "Bravo ! 🎉";
+    bravoMessage.textContent = b.message || "Tu as trouvé la bonne réponse !";
+    if (b.image) {
+      bravoFigure.hidden = false;
+      bravoImage.alt = b.alt || "";
+      bravoImage.onerror = () => { bravoFigure.hidden = true; };
+      bravoImage.src = b.image;
+    } else {
+      bravoFigure.hidden = true;
+      bravoImage.removeAttribute("src");
+    }
+    if (typeof fenetreBravo.showModal === "function") fenetreBravo.showModal();
+    else fenetreBravo.setAttribute("open", "");
+  }
+
+  devinetteForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (!contenuDevinette) return;
+    const saisie = devinetteChamp.value;
+    if (!saisie.trim()) {
+      devinetteChamp.focus();
+      return;
+    }
+    if (estBonneReponse(saisie, contenuDevinette)) {
+      memoriserDevinette(jourDevinette);
+      devinetteChamp.classList.remove("erreur");
+      devinetteRetour.hidden = true;
+      devinetteForm.hidden = true;
+      devinetteRevoir.hidden = false;
+      ouvrirBravo();
+    } else {
+      devinetteRetour.textContent = contenuDevinette.erreur || "Ce n'est pas ça… essaie encore 🤔";
+      devinetteRetour.hidden = false;
+      devinetteChamp.classList.add("erreur");
+      devinetteChamp.classList.remove("secousse");
+      void devinetteChamp.offsetWidth; // relance l'animation
+      devinetteChamp.classList.add("secousse");
+      devinetteChamp.select();
+    }
+  });
+
+  devinetteChamp.addEventListener("input", () => devinetteChamp.classList.remove("erreur"));
+  devinetteRevoir.addEventListener("click", ouvrirBravo);
+
+  document.getElementById("fermer-bravo").addEventListener("click", () => fenetreBravo.close());
+  fenetreBravo.addEventListener("click", (e) => {
+    if (e.target === fenetreBravo) fenetreBravo.close();
   });
 
   function ouvrirPlus() {

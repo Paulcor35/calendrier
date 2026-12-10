@@ -343,6 +343,41 @@ a.bouton-plus { text-decoration: none; }
 
 .choix-confirmation { text-align: center; }
 
+/* Devinette : zone de réponse */
+.zone-devinette { margin-top: 1.2rem; }
+
+.devinette-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6rem;
+  justify-content: center;
+}
+
+.devinette-champ {
+  flex: 1 1 180px;
+  min-width: 0;
+  padding: .7rem 1rem;
+  border: 2px solid rgba(193, 18, 31, .35);
+  border-radius: 999px;
+  background: #fff;
+  color: #2b2d42;
+  font: inherit;
+  font-size: 1rem;
+  text-align: center;
+}
+
+.devinette-champ:focus { outline: 3px solid var(--or); outline-offset: 2px; border-color: var(--rouge); }
+.devinette-champ.erreur { border-color: var(--rouge); background: #fff0f0; }
+.devinette-champ.secousse { animation: secousse .45s ease; }
+
+.devinette-form .bouton-plus { margin-top: 0; }
+
+.devinette-retour {
+  margin: .9rem 0 0;
+  font-weight: bold;
+  color: var(--rouge-2);
+}
+
 .lien-discret {
   display: block;
   margin: .9rem auto 0;
