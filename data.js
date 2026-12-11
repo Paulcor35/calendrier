@@ -139,7 +139,7 @@ const JOURS = {
       boutonRevoir: "Revoir mon bravo 🎉",
       bravo: {
         titre: "Bravo ! 🎉",
-        message: "Plus qu'à choisir ton arômes préféré pour ta nouvelle puff !",
+        message: "Plutot puff goût paff du coup !",
         image: "images/bravo-11.jpg",
         alt: "Image de félicitations",
       },
