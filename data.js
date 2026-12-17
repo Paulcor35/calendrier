@@ -179,10 +179,15 @@ const JOURS = {
     titre: "Illuminations au Thabor ✨",
     message: "Ce soir, balade au Thabor pour admirer les illuminations. Prends ton écharpe, je prends ta main.",
     image: "images/jour-18.jpg",
+    plus: {
+      bouton: "Cliques !",
+      titre: "Vasy toi tu es médium ?",
+      message: "Heureusement pour moi tu ne trouveras jamais ton cadeau de Noël avant le 24 😏.\n Bonne journée petit coeur j'ai hâte de te retrouver ❤️❤️❤️",
+    },
   },
   19: {
-    titre: "Joe and the Juice maison 🥤",
-    message: "Aujourd'hui, je t'ouvre mon bar à jus : Joe and the Juice, version maison. Commande à la carte, service garanti.",
+    titre: "Liste d'envies pour 2027",
+    message: "Liste 3 choses que tu voudrais que l'on fasse ensemble en 2027, et on se les partagera quand on se retrouvera !",
     image: "images/jour-19.jpg",
   },
   20: {
@@ -191,14 +196,14 @@ const JOURS = {
     image: "images/jour-20.jpg",
   },
   21: {
-    titre: "Liste d'envies pour 2027",
-    message: "Liste 3 choses que tu voudrais que l'on fasse ensemble en 2027, et on se les partagera quand on se retrouvera !",
+    titre: "Un week-end en amoureux 💕",
+    message: "Bon pour un week-end rien que tous les deux. Plus qu'à trouver la destination.",
     image: "images/jour-21.jpg",
   },
   22: {
-    titre: "Un week-end en amoureux 💕",
-    message: "Bon pour un week-end rien que tous les deux. Plus qu'à trouver la destination.",
-    image: "images/jour-24.jpg",
+    titre: "Joe and the Juice maison 🥤",
+    message: "Aujourd'hui, je t'ouvre mon bar à jus : Joe and the Juice, version maison. Commande à la carte, service garanti.",
+    image: "images/jour-22.jpg",
   },
   23: {
     titre: "Le plus beau cadeau",
@@ -208,6 +213,6 @@ const JOURS = {
   24: {
     titre: "Surprise !!",
     message: "Bon pour un petit cadeau à recevoir aujourd'hui. Ne cherche pas, c'est déjà bien caché. Plus qu'à me demander où !",
-    image: "images/jour-22.jpg",
+    image: "",
   },
 };
