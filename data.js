@@ -259,8 +259,6 @@ const JOURS = {
         "La roue a parlé : on ne discute pas avec le destin 🎡",
         "Coïncidence ? Je ne crois pas… 😏",
         "La Réunion attendra : cette fois, la Bretagne a gagné !",
-        "Pas de palmiers, mais des embruns et de la tendresse 🌬️",
-        "Galettes, crêpes et câlins : le programme est lancé 🥞",
         "Toi, moi, la Bretagne : le trio parfait 💕",
         "Un week-end breton, ça ne se refuse pas 🌊",
       ],
