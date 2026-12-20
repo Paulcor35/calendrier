@@ -34,7 +34,63 @@
       </figure>
       <h2 id="fenetre-titre"></h2>
       <p id="fenetre-message" class="carte-message"></p>
+      <div id="annonce" class="annonce" hidden>
+        <p class="annonce-avant"><span id="annonce-avant"></span></p>
+        <span id="annonce-tampon" class="annonce-tampon"></span>
+        <p id="annonce-apres" class="annonce-apres"></p>
+      </div>
+
       <button id="bouton-plus" class="bouton-plus" type="button" hidden></button>
+
+      <div id="zone-sandwich" class="zone-sandwich" hidden>
+        <p id="sw-intro" class="choix-intro"></p>
+        <div id="sw-scene" class="sw-scene" aria-hidden="true">
+          <div class="sw-pile">
+            <div id="sw-pain-haut" class="sw-pain-haut" hidden></div>
+            <div id="sw-couches" class="sw-couches"></div>
+            <div class="sw-pain-bas"></div>
+          </div>
+        </div>
+        <p id="sw-compteur" class="sw-compteur" role="status" aria-live="polite"></p>
+        <p id="sw-retour" class="sw-retour" role="status" aria-live="polite" hidden></p>
+        <div id="sw-ingredients" class="sw-ingredients" role="group" aria-label="Ingrédients"></div>
+        <button id="sw-valider" class="bouton-plus" type="button" disabled></button>
+        <div id="sw-final" class="sw-final" hidden>
+          <p id="sw-bravo" class="sw-bravo" hidden></p>
+          <div class="sw-fente-zone">
+            <div class="sw-fente" aria-hidden="true"></div>
+            <div id="sw-ticket" class="sw-ticket" role="group" aria-label="Ticket de caisse"></div>
+          </div>
+          <button id="sw-envoyer" class="bouton-plus" type="button"></button>
+          <button id="sw-refaire" class="lien-discret" type="button"></button>
+        </div>
+      </div>
+
+      <div id="zone-roue" class="zone-roue" hidden>
+        <div id="roue-cadre" class="roue-cadre">
+          <div class="roue-pointe" aria-hidden="true"></div>
+          <div id="roue-disque" class="roue-disque"></div>
+          <button id="roue-bouton" class="roue-bouton" type="button"></button>
+        </div>
+        <div id="roue-resultat" class="roue-resultat" aria-live="polite" hidden>
+          <p id="roue-destination" class="roue-destination"></p>
+          <p id="roue-phrase" class="roue-phrase"></p>
+        </div>
+      </div>
+
+      <div id="zone-report" class="zone-report" hidden>
+        <div class="report-ancien">
+          <span id="report-date-avant" class="report-date"></span>
+          <span class="report-titre"><span id="report-avant" class="report-barre"></span></span>
+          <span id="report-tampon" class="report-tampon"></span>
+        </div>
+        <div class="report-fleche" aria-hidden="true">⬇</div>
+        <div class="report-nouveau">
+          <span id="report-date-apres" class="report-date"></span>
+          <span id="report-apres" class="report-titre"></span>
+        </div>
+        <p id="report-note" class="report-note"></p>
+      </div>
 
       <div id="zone-surprise" class="zone-surprise" hidden>
         <button id="bouton-surprise" class="bouton-plus" type="button"></button>
@@ -92,6 +148,7 @@
         <img id="bravo-image" alt="">
       </figure>
       <p id="bravo-message" class="carte-message"></p>
+      <a id="bravo-telecharger" class="bouton-plus" download hidden></a>
     </article>
   </dialog>
 

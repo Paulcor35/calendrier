@@ -13,7 +13,7 @@ const CONFIG = {
  
   // "strict" : une porte ne s'ouvre qu'à partir de sa date (1er au 24 décembre)
   // "libre"  : toutes les portes sont ouvrables tout de suite (pratique pour tester)
-  mode: "strict",
+  mode: "libre",
  
   // true : les portes sont disposées dans le désordre (comme un vrai calendrier)
   melanger: false,
@@ -32,6 +32,12 @@ const CONFIG = {
                message. Voir le jour 10 pour un exemple.
    - devinette : zone de réponse : si la réponse est bonne, une pop-up « Bravo » s'affiche
                avec une nouvelle image. Voir le jour 11 pour un exemple.
+   - report  : animation « sortie reportée » (ancienne date barrée, tampon, nouvelle date).
+               Voir le jour 20 pour un exemple.
+   - roue    : roue de la chance qui s'arrête toujours sur la même destination, puis affiche
+               une phrase au hasard. Voir le jour 21 pour un exemple.
+   - sandwich : composer un sandwich (ingrédients à choisir, couches animées, ticket de caisse
+               qui s'imprime, envoi de la commande). Voir le jour 22 pour un exemple.
  
    Si l'image est absente ou introuvable, seul le texte s'affiche. */
  
@@ -191,19 +197,114 @@ const JOURS = {
     image: "images/jour-19.jpg",
   },
   20: {
-    titre: "Balade en bord de mer 🌊",
-    message: "Direction la mer pour une balade, le vent dans les cheveux et les pieds (presque) dans l'eau.",
-    image: "images/jour-20.jpg",
+    titre: "Balade au marché de Noël de Vannes 🎄",
+    message: "J'avais prévu qu'on aille se balader au marché de Noël de Vannes aujourd'hui… mais ce ne sera pas possible. Regarde 👇",
+    image: "images/gif-20.gif",
+    // Animation de report : date barrée, tampon « Reporté », puis nouvelle date.
+    report: {
+      dateAvant: "Dimanche 20 décembre",
+      avant: "Marché de Noël de Vannes",
+      tampon: "Reporté",
+      dateApres: "Dimanche 3 janvier",
+      apres: "Marché de Noël de Vannes 🎄",
+      note: "Ce n'est que partie remise 💛",
+    },
+    devinette: {
+      reponses: ["pourmimilaplusbelle"],
+      tolerance: 0,
+      placeholder: "Mot de passe :",
+      boutonValider: "Valider",
+      erreur: "Apprends à lire 😅",
+      boutonRevoir: "Revoir le billet",
+      bravo: {
+        titre: "Ticket Les Luminéales du Thabor",
+        message: "Balade prévu le 2 janvier à 19h30",
+        image: "images/ticket.gif",
+        alt: "Ticket",
+        // Bouton de téléchargement (facultatif) : le fichier PDF est à déposer dans le dossier documents/
+        telechargement: {
+          bouton: "Télécharger le billet (PDF)",
+          fichier: "documents/ticket-lumineales.pdf",
+          nomFichier: "Ticket Lumineales du Thabor.pdf", // évite les accents dans ce nom
+        },
+      },
+    },
   },
   21: {
     titre: "Un week-end en amoureux 💕",
-    message: "Bon pour un week-end rien que tous les deux. Plus qu'à trouver la destination.",
-    image: "images/jour-21.jpg",
+    message: "Bon pour un week-end rien que tous les deux. Plus qu'à trouver la destination… laisse la roue décider 🎡",
+    image: "images/gif-21.gif",
+    // Roue de la chance : tourne au clic sur le bouton central et s'arrête TOUJOURS sur la part « resultat ».
+    roue: {
+      bouton: "Tourner",
+      boutonRejouer: "Encore",
+      resultat: "Bretagne", // nom de la part sur laquelle la roue s'arrête à chaque fois
+      texteResultat: "Destination : {nom} {emoji}",
+      duree: 5000, // durée de rotation en millisecondes
+      tours: 5, // nombre de tours complets avant l'arrêt
+      // 6 parts égales : change l'ordre, les noms ou les emojis comme tu veux
+      parts: [
+        { nom: "La Réunion", emoji: "🌴" },
+        { nom: "La Réunion", emoji: "🌴" },
+        { nom: "La Réunion", emoji: "🌴" },
+        { nom: "La Réunion", emoji: "🌴" },
+        { nom: "Bretagne", emoji: "🌊" },
+        { nom: "La Réunion", emoji: "🌴" },
+      ],
+      // Une phrase est tirée au hasard après chaque tour (jamais deux fois la même d'affilée)
+      messages: [
+        "La Bretagne, c'est top tu sais 😏",
+        "Le destin fait bien les choses ✨",
+        "Décidément, la Bretagne, ça vous gagne !",
+        "La roue a parlé : on ne discute pas avec le destin 🎡",
+        "Coïncidence ? Je ne crois pas… 😏",
+        "La Réunion attendra : cette fois, la Bretagne a gagné !",
+        "Pas de palmiers, mais des embruns et de la tendresse 🌬️",
+        "Galettes, crêpes et câlins : le programme est lancé 🥞",
+        "Toi, moi, la Bretagne : le trio parfait 💕",
+        "Un week-end breton, ça ne se refuse pas 🌊",
+      ],
+    },
   },
   22: {
     titre: "Joe and the Juice maison 🥤",
-    message: "Aujourd'hui, je t'ouvre mon bar à jus : Joe and the Juice, version maison. Commande à la carte, service garanti.",
+    message: "Aujourd'hui, je t'ouvre mon snack bar : Joe and the Juice, version maison. Compose ton sandwich à la carte, service garanti 🥪",
     image: "images/jour-22.jpg",
+    // Sandwich à composer : elle choisit ses ingrédients, les couches s'empilent, puis un ticket de caisse s'imprime.
+    sandwich: {
+      intro: "Compose ton sandwich : choisis de 2 à 4 ingrédients 👇",
+      min: 2, // nombre minimum d'ingrédients
+      max: 4, // nombre maximum d'ingrédients
+      // Ingrédients proposés (exemples à adapter à ce que tu prépares vraiment) :
+      // nom, emoji, couleur de la couche dans le sandwich
+      ingredients: [
+        { nom: "Thon", emoji: "🐟", couleur: "#f2a7a0" },
+        { nom: "Avocat", emoji: "🥑", couleur: "#9ccc65" },
+        { nom: "Tomate", emoji: "🍅", couleur: "#e5483c" },
+        { nom: "Pesto", emoji: "🌿", couleur: "#7cc576" },
+      ],
+      boutonValider: "Préparer mon sandwich 🥪",
+      boutonEnvoyer: "Envoyer ma commande",
+      boutonRefaire: "Refaire mon sandwich",
+      // Ticket de caisse qui s'imprime avec les ingrédients choisis
+      ticket: {
+        titre: "Snack bar maison 🥪",
+        prixIngredient: "1 bisou", // prix de chaque ingrédient
+        lignes: [
+          { texte: "Service", prix: "1 câlin" },
+          { texte: "Pain", prix: "offert" },
+        ],
+        total: { texte: "TOTAL", prix: "0 € · offert 💕" },
+        pied: "Fait avec amour, à très vite !",
+      },
+      // Envoi de la commande. numero vide : elle choisit elle-même le destinataire
+      // (menu de partage du téléphone). Sinon : numero: "+33612345678", canal: "sms" ou "whatsapp".
+      envoi: {
+        canal: "sms",
+        numero: "",
+        message: "Ma commande : un sandwich {ingredients} 🥪",
+      },
+    },
   },
   23: {
     titre: "Le plus beau cadeau",

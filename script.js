@@ -180,12 +180,432 @@
       boutonPlus.hidden = true;
     }
 
+    preparerReport(contenu.report);
+    preparerRoue(contenu.roue, jour);
+    preparerSandwich(contenu.sandwich, jour);
     preparerSurprise(contenu.surprise);
     preparerChoix(contenu.choix, jour);
     preparerDevinette(contenu.devinette, jour);
+    preparerAnnonce(contenu.annonce);
 
     if (typeof fenetre.showModal === "function") fenetre.showModal();
     else fenetre.setAttribute("open", "");
+  }
+
+  /* ---------- Composer un sandwich (couches qui s'empilent + ticket de caisse) ---------- */
+  const zoneSw = document.getElementById("zone-sandwich");
+  const swIntro = document.getElementById("sw-intro");
+  const swScene = document.getElementById("sw-scene");
+  const swPainHaut = document.getElementById("sw-pain-haut");
+  const swCouches = document.getElementById("sw-couches");
+  const swCompteur = document.getElementById("sw-compteur");
+  const swIngredients = document.getElementById("sw-ingredients");
+  const swValider = document.getElementById("sw-valider");
+  const swFinal = document.getElementById("sw-final");
+  const swTicket = document.getElementById("sw-ticket");
+  const swEnvoyer = document.getElementById("sw-envoyer");
+  const swRefaire = document.getElementById("sw-refaire");
+  const swRetour = document.getElementById("sw-retour");
+  const swBravo = document.getElementById("sw-bravo");
+  let contenuSw = null;
+  let jourSw = null;
+  let choisis = [];
+
+  const ingredientsSw = () => (contenuSw.ingredients || []).map((i) => (typeof i === "string" ? { nom: i } : i));
+  const trouverIngredient = (nom) => ingredientsSw().find((i) => i.nom === nom);
+  // Avec une « cible » (bons ingrédients), il faut en choisir exactement autant
+  const minSw = () => (contenuSw.cible && contenuSw.cible.length ? contenuSw.cible.length : contenuSw.min || 2);
+  const maxSw = () => (contenuSw.cible && contenuSw.cible.length ? contenuSw.cible.length : contenuSw.max || 4);
+
+  function listeFrancaise(noms) {
+    if (noms.length < 2) return noms.join("");
+    return noms.slice(0, -1).join(", ") + " et " + noms[noms.length - 1];
+  }
+
+  function cleSw(jour) { return `${CLE_STOCKAGE}-sandwich-${jour}`; }
+  function lireSw(jour) {
+    try {
+      const v = JSON.parse(localStorage.getItem(cleSw(jour)) || "[]");
+      return Array.isArray(v) ? v : [];
+    } catch (e) { return []; }
+  }
+  function sauverSw(jour, noms) {
+    try { localStorage.setItem(cleSw(jour), JSON.stringify(noms)); } catch (e) { /* ignoré */ }
+  }
+  function oublierSw(jour) {
+    try { localStorage.removeItem(cleSw(jour)); } catch (e) { /* ignoré */ }
+  }
+
+  function ajouterCouche(ing, retard) {
+    const d = document.createElement("div");
+    d.className = "sw-couche";
+    d.dataset.nom = ing.nom;
+    d.style.background = ing.couleur || "#d9c9a8";
+    d.textContent = (ing.emoji || "").repeat(8);
+    if (retard) d.style.animationDelay = retard + "s";
+    swCouches.prepend(d); // la dernière couche choisie se retrouve en haut
+  }
+
+  function retirerCouche(nom) {
+    const c = [...swCouches.children].find((x) => x.dataset.nom === nom);
+    if (c) c.remove();
+  }
+
+  function majSw() {
+    const max = maxSw();
+    const min = minSw();
+    swCompteur.textContent = `${choisis.length}/${max} choisis` + (choisis.length < min ? ` · encore ${min - choisis.length} au minimum` : "");
+    swValider.disabled = choisis.length < min;
+    swIngredients.querySelectorAll(".sw-chip").forEach((b) => {
+      const choisi = choisis.includes(b.dataset.nom);
+      b.setAttribute("aria-pressed", choisi ? "true" : "false");
+      b.disabled = !choisi && choisis.length >= max;
+    });
+  }
+
+  function basculerIngredient(nom) {
+    const max = maxSw();
+    swRetour.hidden = true;
+    if (choisis.includes(nom)) {
+      choisis = choisis.filter((n) => n !== nom);
+      retirerCouche(nom);
+    } else if (choisis.length < max) {
+      choisis.push(nom);
+      ajouterCouche(trouverIngredient(nom));
+    }
+    majSw();
+  }
+
+  function montrerComposition(oui) {
+    swIntro.hidden = !oui;
+    swCompteur.hidden = !oui;
+    swIngredients.hidden = !oui;
+    swValider.hidden = !oui;
+    swFinal.hidden = oui;
+    if (oui) swPainHaut.hidden = true;
+  }
+
+  function construireTicket() {
+    const t = contenuSw.ticket || {};
+    const ligne = (texte, prix, classe) =>
+      `<div class="sw-ligne${classe ? " " + classe : ""}"><span>${echapper(texte)}</span><i class="sw-pointilles"></i><span>${echapper(prix)}</span></div>`;
+    let html = `<p class="sw-ticket-titre">${echapper(t.titre || "Snack bar maison 🥪")}</p>`;
+    if (contenuSw.nom) html += `<p class="sw-ticket-nom">1 × ${echapper(contenuSw.nom)}</p>`;
+    html += "<hr>";
+    choisis.forEach((nom) => {
+      const ing = trouverIngredient(nom) || { nom };
+      html += ligne(`${ing.emoji ? ing.emoji + " " : ""}${ing.nom}`, t.prixIngredient || "1 bisou");
+    });
+    (t.lignes || []).forEach((l) => { html += ligne(l.texte, l.prix); });
+    const total = t.total || { texte: "TOTAL", prix: "0 € · offert avec amour 💕" };
+    html += "<hr>" + ligne(total.texte, total.prix, "sw-total");
+    if (t.pied) html += `<p class="sw-ticket-pied">${echapper(t.pied)}</p>`;
+    swTicket.innerHTML = html;
+  }
+
+  function terminerSandwich(anime) {
+    swPainHaut.hidden = true;
+    void swPainHaut.offsetWidth; // relance la chute de la tranche du dessus
+    swPainHaut.hidden = false;
+    construireTicket();
+    const bravo = contenuSw.messageReussi || (contenuSw.nom ? "Bravo, c'est un vrai {nom} ! 🎉" : "");
+    swBravo.textContent = bravo.replace("{nom}", contenuSw.nom || "");
+    swBravo.hidden = !bravo;
+    swRetour.hidden = true;
+    montrerComposition(false);
+    if (anime) {
+      swScene.classList.remove("sw-fait");
+      void swScene.offsetWidth;
+      swScene.classList.add("sw-fait");
+      pluieDeCoeurs(swScene);
+      sauverSw(jourSw, choisis);
+    }
+  }
+
+  function preparerSandwich(s, jour) {
+    contenuSw = s || null;
+    jourSw = jour;
+    choisis = [];
+    swCouches.innerHTML = "";
+    swScene.classList.remove("sw-fait");
+    swScene.querySelectorAll(".roue-coeur-vole").forEach((n) => n.remove());
+    if (!s) {
+      zoneSw.hidden = true;
+      return;
+    }
+    zoneSw.hidden = false;
+    swIntro.textContent = s.intro || "Compose ton sandwich 👇";
+    swValider.textContent = s.boutonValider || "Préparer mon sandwich 🥪";
+    swEnvoyer.textContent = s.boutonEnvoyer || "Envoyer ma commande";
+    swRefaire.textContent = s.boutonRefaire || "Refaire mon sandwich";
+    swEnvoyer.hidden = !s.envoi; // pas de bouton d'envoi sans bloc « envoi »
+    swRetour.hidden = true;
+
+    swIngredients.innerHTML = "";
+    ingredientsSw().forEach((ing) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "sw-chip";
+      b.dataset.nom = ing.nom;
+      const e = document.createElement("span");
+      e.className = "sw-emoji";
+      e.textContent = ing.emoji || "";
+      const n = document.createElement("span");
+      n.textContent = ing.nom;
+      b.append(e, n);
+      b.addEventListener("click", () => basculerIngredient(ing.nom));
+      swIngredients.appendChild(b);
+    });
+
+    let sauve = lireSw(jour).filter((nom) => trouverIngredient(nom)).slice(0, maxSw());
+    const cible = s.cible && s.cible.length ? s.cible : null;
+    // Avec une cible, on ne restaure qu'un sandwich réussi (même ingrédients que la cible)
+    if (cible && !(sauve.length === cible.length && cible.every((n) => sauve.includes(n)))) sauve = [];
+    if (sauve.length) {
+      // Sandwich déjà préparé : on le remet tel quel, avec son ticket
+      sauve.forEach((nom, i) => {
+        choisis.push(nom);
+        ajouterCouche(trouverIngredient(nom), i * 0.12);
+      });
+      terminerSandwich(false);
+    } else {
+      montrerComposition(true);
+      majSw();
+    }
+  }
+
+  swValider.addEventListener("click", () => {
+    if (!contenuSw || choisis.length < minSw()) return;
+    const cible = contenuSw.cible && contenuSw.cible.length ? contenuSw.cible : null;
+    if (cible) {
+      const bons = choisis.filter((n) => cible.includes(n)).length;
+      if (bons < cible.length) {
+        // Pas encore le bon sandwich : la scène tremble et on indique combien sont justes
+        swRetour.textContent = (contenuSw.messageRate || "Hmm… ce n'est pas tout à fait ça 🤔 {bons}/{total} ingrédients sont les bons.")
+          .replace("{bons}", bons)
+          .replace("{total}", cible.length);
+        swRetour.hidden = false;
+        swScene.classList.remove("secousse");
+        void swScene.offsetWidth;
+        swScene.classList.add("secousse");
+        return;
+      }
+    }
+    terminerSandwich(true);
+  });
+
+  swEnvoyer.addEventListener("click", () => {
+    if (!contenuSw || !choisis.length) return;
+    const envoi = contenuSw.envoi || {};
+    envoyerMessage(
+      envoi,
+      (envoi.message || "Ma commande : {ingredients}")
+        .replace("{nom}", contenuSw.nom || "sandwich")
+        .replace("{ingredients}", listeFrancaise(choisis))
+    );
+  });
+
+  swRefaire.addEventListener("click", () => {
+    swRetour.hidden = true;
+    choisis = [];
+    swCouches.innerHTML = "";
+    swScene.classList.remove("sw-fait");
+    oublierSw(jourSw);
+    montrerComposition(true);
+    majSw();
+  });
+
+  /* ---------- Roue de la chance (s'arrête toujours sur la part « resultat ») ---------- */
+  const zoneRoue = document.getElementById("zone-roue");
+  const roueCadre = document.getElementById("roue-cadre");
+  const roueDisque = document.getElementById("roue-disque");
+  const roueBouton = document.getElementById("roue-bouton");
+  const roueResultat = document.getElementById("roue-resultat");
+  const roueDestination = document.getElementById("roue-destination");
+  const rouePhrase = document.getElementById("roue-phrase");
+  let contenuRoue = null;
+  let jourRoue = null;
+  let rotationRoue = 0;
+  let roueEnCours = false;
+  let minuterieRoue = null;
+  let dernierePhrase = -1;
+
+  const mouvementReduit = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const echapper = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+  function partsRoue(r) {
+    return (r.parts || []).map((p) => (typeof p === "string" ? { nom: p } : p));
+  }
+
+  function indexGagnant(r, parts) {
+    const i = parts.findIndex((p) => p.nom === r.resultat);
+    return i >= 0 ? i : 0;
+  }
+
+  // Rotation (en degrés) à appliquer pour que la part i se retrouve sous la pointe (en haut)
+  function angleArret(i, n, decalage) {
+    const pas = 360 / n;
+    const cible = i * pas + pas / 2 + decalage;
+    return (360 - (cible % 360)) % 360;
+  }
+
+  function construireRoue(parts, r) {
+    const n = parts.length || 1;
+    const pas = 360 / n;
+    const couleurs = r.couleurs || ["#c1121f", "#f7b6c2"];
+    const textes = r.couleursTexte || ["#fff8e7", "#8f0d17"];
+    const rad = (d) => (d * Math.PI) / 180;
+    const R = 136;
+    let svg = '<svg viewBox="0 0 300 300" aria-hidden="true" focusable="false">';
+    svg += '<circle cx="150" cy="150" r="150" fill="#f4c95d"/>';
+    parts.forEach((p, i) => {
+      const a0 = rad(i * pas - 90);
+      const a1 = rad((i + 1) * pas - 90);
+      const x0 = 150 + R * Math.cos(a0), y0 = 150 + R * Math.sin(a0);
+      const x1 = 150 + R * Math.cos(a1), y1 = 150 + R * Math.sin(a1);
+      svg += `<path d="M150 150 L${x0.toFixed(2)} ${y0.toFixed(2)} A${R} ${R} 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)} Z" fill="${couleurs[i % couleurs.length]}" stroke="#f4c95d" stroke-width="2"/>`;
+      const mid = i * pas + pas / 2;
+      const col = textes[i % textes.length];
+      svg += `<g transform="rotate(${(mid - 90).toFixed(2)} 150 150)">`;
+      svg += `<text x="${150 + 80}" y="150" fill="${col}" font-family="Georgia, serif" font-weight="bold" font-size="${r.taillePolice || 14}" text-anchor="middle" dominant-baseline="central">${echapper(p.nom)}</text>`;
+      if (p.emoji) svg += `<text x="${150 + 126}" y="150" font-size="18" text-anchor="middle" dominant-baseline="central">${echapper(p.emoji)}</text>`;
+      svg += "</g>";
+    });
+    for (let k = 0; k < 18; k++) {
+      const a = rad(k * 20 - 90);
+      svg += `<circle class="roue-led${k % 2 ? " b" : ""}" cx="${(150 + 143 * Math.cos(a)).toFixed(2)}" cy="${(150 + 143 * Math.sin(a)).toFixed(2)}" r="2.6" fill="#fff8e7"/>`;
+    }
+    svg += "</svg>";
+    roueDisque.innerHTML = svg;
+  }
+
+  function cleRoue(jour) { return `${CLE_STOCKAGE}-roue-${jour}`; }
+  function roueDejaJouee(jour) {
+    try { return localStorage.getItem(cleRoue(jour)) === "1"; } catch (e) { return false; }
+  }
+  function memoriserRoue(jour) {
+    try { localStorage.setItem(cleRoue(jour), "1"); } catch (e) { /* ignoré */ }
+  }
+
+  function phraseAleatoire(r) {
+    const liste = (r.messages || []).filter(Boolean);
+    if (!liste.length) return "";
+    if (liste.length === 1) return liste[0];
+    let i;
+    do { i = Math.floor(Math.random() * liste.length); } while (i === dernierePhrase);
+    dernierePhrase = i;
+    return liste[i];
+  }
+
+  function afficherResultatRoue(part) {
+    const r = contenuRoue;
+    roueDestination.textContent = (r.texteResultat || "Destination : {nom} {emoji}")
+      .replace("{nom}", part.nom)
+      .replace("{emoji}", part.emoji || "")
+      .trim();
+    rouePhrase.textContent = phraseAleatoire(r);
+    roueResultat.hidden = true;
+    void roueResultat.offsetWidth; // relance l'animation d'apparition
+    roueResultat.hidden = false;
+  }
+
+  function pluieDeCoeurs(cadre = roueCadre) {
+    if (mouvementReduit()) return;
+    const symboles = ["❤️", "💖", "💕", "💗"];
+    for (let k = 0; k < 16; k++) {
+      const c = document.createElement("span");
+      c.className = "roue-coeur-vole";
+      c.textContent = symboles[k % symboles.length];
+      c.style.left = 5 + Math.random() * 88 + "%";
+      c.style.fontSize = 14 + Math.random() * 18 + "px";
+      c.style.animationDelay = Math.random() * 0.9 + "s";
+      cadre.appendChild(c);
+      setTimeout(() => c.remove(), 4200);
+    }
+  }
+
+  function preparerRoue(r, jour) {
+    clearTimeout(minuterieRoue);
+    minuterieRoue = null;
+    roueEnCours = false;
+    contenuRoue = r || null;
+    jourRoue = jour;
+    dernierePhrase = -1;
+    roueCadre.classList.remove("gagne");
+    roueCadre.querySelectorAll(".roue-coeur-vole").forEach((n) => n.remove());
+    if (!r) {
+      zoneRoue.hidden = true;
+      return;
+    }
+    zoneRoue.hidden = false;
+    const parts = partsRoue(r);
+    construireRoue(parts, r);
+    roueBouton.disabled = false;
+    roueBouton.setAttribute("aria-label", r.bouton || "Tourner la roue");
+    roueDisque.style.transition = "none";
+    if (roueDejaJouee(jour)) {
+      // Déjà jouée : la roue est posée sur la destination, sans animation
+      rotationRoue = angleArret(indexGagnant(r, parts), parts.length, 0);
+      roueDisque.style.transform = `rotate(${rotationRoue}deg)`;
+      afficherResultatRoue(parts[indexGagnant(r, parts)]);
+      roueBouton.textContent = r.boutonRejouer || "Encore";
+    } else {
+      rotationRoue = 0;
+      roueDisque.style.transform = "rotate(0deg)";
+      roueResultat.hidden = true;
+      roueBouton.textContent = r.bouton || "Tourner";
+    }
+  }
+
+  function tournerRoue() {
+    if (!contenuRoue || roueEnCours) return;
+    const r = contenuRoue;
+    const parts = partsRoue(r);
+    const n = parts.length || 1;
+    const pas = 360 / n;
+    const i = indexGagnant(r, parts);
+    roueEnCours = true;
+    roueBouton.disabled = true;
+    roueResultat.hidden = true;
+    roueCadre.classList.remove("gagne");
+
+    const tours = Math.max(3, r.tours || 5);
+    const decalage = (Math.random() - 0.5) * pas * 0.6; // l'arrêt varie un peu, toujours dans la bonne part
+    const suivante = Math.floor(rotationRoue / 360) * 360 + 360 * tours + angleArret(i, n, decalage);
+    const duree = mouvementReduit() ? 0 : r.duree || 5000;
+    roueDisque.style.transition = duree ? `transform ${duree}ms cubic-bezier(.15,.65,.12,1)` : "none";
+    void roueDisque.offsetWidth;
+    rotationRoue = suivante;
+    roueDisque.style.transform = `rotate(${suivante}deg)`;
+
+    minuterieRoue = setTimeout(() => {
+      minuterieRoue = null;
+      roueEnCours = false;
+      afficherResultatRoue(parts[i]);
+      roueBouton.textContent = r.boutonRejouer || "Encore";
+      roueBouton.disabled = false;
+      roueCadre.classList.add("gagne");
+      pluieDeCoeurs();
+      memoriserRoue(jourRoue);
+    }, duree + 150);
+  }
+
+  roueBouton.addEventListener("click", tournerRoue);
+
+  /* ---------- Report d'une sortie (animation : barré, « Reporté », nouvelle date) ---------- */
+  const zoneReport = document.getElementById("zone-report");
+
+  function preparerReport(r) {
+    zoneReport.hidden = true;
+    if (!r) return;
+    document.getElementById("report-date-avant").textContent = r.dateAvant || "";
+    document.getElementById("report-avant").textContent = r.avant || "";
+    document.getElementById("report-tampon").textContent = r.tampon || "Reporté";
+    document.getElementById("report-date-apres").textContent = r.dateApres || "";
+    document.getElementById("report-apres").textContent = r.apres || r.avant || "";
+    document.getElementById("report-note").textContent = r.note || "";
+    void zoneReport.offsetWidth; // relance l'animation à chaque ouverture
+    zoneReport.hidden = false;
   }
 
   /* ---------- Surprise (bouton + attente + image bonus + téléchargement) ---------- */
@@ -246,13 +666,10 @@
 
   // Téléchargement : on récupère l'image puis on la sauvegarde, sans quitter la page.
   // Repli (ex. site ouvert en local depuis un fichier) : l'image s'ouvre dans un nouvel onglet.
-  lienTelecharger.addEventListener("click", async (e) => {
-    e.preventDefault();
-    const url = lienTelecharger.getAttribute("href");
-    const nom = lienTelecharger.getAttribute("download") || "image";
+  async function telecharger(url, nom) {
     try {
       const reponse = await fetch(url);
-      if (!reponse.ok) throw new Error("image introuvable");
+      if (!reponse.ok) throw new Error("fichier introuvable");
       const blob = await reponse.blob();
       const lien = document.createElement("a");
       lien.href = URL.createObjectURL(blob);
@@ -264,6 +681,11 @@
     } catch (err) {
       window.open(url, "_blank", "noopener");
     }
+  }
+
+  lienTelecharger.addEventListener("click", (e) => {
+    e.preventDefault();
+    telecharger(lienTelecharger.getAttribute("href"), lienTelecharger.getAttribute("download") || "image");
   });
   fenetre.addEventListener("close", reinitialiserSurprise);
 
@@ -368,10 +790,13 @@
 
   // Envoi : message prérempli (SMS ou WhatsApp si un numéro est indiqué dans data.js),
   // sinon menu de partage du téléphone, sinon copie dans le presse-papiers.
-  choixEnvoyer.addEventListener("click", async () => {
+  choixEnvoyer.addEventListener("click", () => {
     if (!contenuChoix || !selection) return;
     const envoi = contenuChoix.envoi || {};
-    const texte = (envoi.message || "Mon choix : {choix}").replace("{choix}", selection);
+    envoyerMessage(envoi, (envoi.message || "Mon choix : {choix}").replace("{choix}", selection));
+  });
+
+  async function envoyerMessage(envoi, texte) {
     const numero = String(envoi.numero || "").replace(/[^\d+]/g, "");
 
     if (numero) {
@@ -401,7 +826,7 @@
     } catch (err) {
       afficherToast(texte);
     }
-  });
+  }
 
   /* ---------- Devinette : zone de réponse + pop-up « Bravo » ---------- */
   const zoneDevinette = document.getElementById("zone-devinette");
@@ -415,6 +840,11 @@
   const bravoFigure = document.getElementById("bravo-figure");
   const bravoImage = document.getElementById("bravo-image");
   const bravoMessage = document.getElementById("bravo-message");
+  const bravoTelecharger = document.getElementById("bravo-telecharger");
+  bravoTelecharger.addEventListener("click", (e) => {
+    e.preventDefault();
+    telecharger(bravoTelecharger.getAttribute("href"), bravoTelecharger.getAttribute("download") || "fichier");
+  });
   let contenuDevinette = null;
   let jourDevinette = null;
 
@@ -512,6 +942,16 @@
       bravoFigure.hidden = true;
       bravoImage.removeAttribute("src");
     }
+    // Bouton de téléchargement facultatif (ex. un billet PDF)
+    const t = b.telechargement;
+    if (t && t.fichier) {
+      bravoTelecharger.hidden = false;
+      bravoTelecharger.textContent = t.bouton || "Télécharger";
+      bravoTelecharger.href = t.fichier;
+      bravoTelecharger.setAttribute("download", t.nomFichier || t.fichier.split("/").pop());
+    } else {
+      bravoTelecharger.hidden = true;
+    }
     if (typeof fenetreBravo.showModal === "function") fenetreBravo.showModal();
     else fenetreBravo.setAttribute("open", "");
   }
@@ -549,6 +989,23 @@
   fenetreBravo.addEventListener("click", (e) => {
     if (e.target === fenetreBravo) fenetreBravo.close();
   });
+
+  /* ---------- Annonce animée (ex. une sortie reportée) ---------- */
+  const zoneAnnonce = document.getElementById("annonce");
+
+  function preparerAnnonce(a) {
+    zoneAnnonce.classList.remove("joue");
+    if (!a) {
+      zoneAnnonce.hidden = true;
+      return;
+    }
+    document.getElementById("annonce-avant").textContent = a.avant || "";
+    document.getElementById("annonce-tampon").textContent = a.tampon || "Reporté";
+    document.getElementById("annonce-apres").textContent = a.apres || "";
+    zoneAnnonce.hidden = false;
+    void zoneAnnonce.offsetWidth; // relance l'animation à chaque ouverture
+    zoneAnnonce.classList.add("joue");
+  }
 
   function ouvrirPlus() {
     if (!contenuPlus) return;
