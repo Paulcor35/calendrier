@@ -941,3 +941,100 @@ a.bouton-plus { text-decoration: none; }
 @media (prefers-reduced-motion: reduce) {
   #courrier *, #courrier *::after { animation: none !important; transition: none !important; }
 }
+
+/* 24 décembre – cadeau du réveillon. Le numéro suit le jour même après mélange. */
+#grille .porte[aria-label^="Jour 24,"] {
+  --papier: #b51a36;
+  --ombre-cadeau: 0 0 0 1px #b27927, 0 4px 14px #080f24aa;
+  background: url("data:image/svg+xml;base64,PHN2ZyB4bWxuczp4bGluaz0iaHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluayIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB2aWV3Qm94PSIwIDAgMTIwIDEyMCI+CjxkZWZzPgo8bGluZWFyR3JhZGllbnQgaWQ9Im9yIj48c3RvcCBzdG9wLWNvbG9yPSIjYjY2YTE2Ii8+PHN0b3Agb2Zmc2V0PSIuMTgiIHN0b3AtY29sb3I9IiNmOGNjNjkiLz48c3RvcCBvZmZzZXQ9Ii4zNyIgc3RvcC1jb2xvcj0iI2ZmZjVjMyIvPjxzdG9wIG9mZnNldD0iLjcyIiBzdG9wLWNvbG9yPSIjZTdhNjM5Ii8+PHN0b3Agb2Zmc2V0PSIuOTQiIHN0b3AtY29sb3I9IiNmZmRjNzciLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNhYzVjMTciLz48L2xpbmVhckdyYWRpZW50Pgo8bGluZWFyR3JhZGllbnQgaWQ9InBsaSIgeDI9Ii4yOCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmY3YzAiLz48c3RvcCBvZmZzZXQ9Ii40NSIgc3RvcC1jb2xvcj0iI2ZiZDA3MyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2I0NjMwZSIvPjwvbGluZWFyR3JhZGllbnQ+CjxwYXRoIGlkPSJldG9pbGUiIGQ9Ik0wIC03US44IC0uOCA2IDBRLjggLjggMCA3US0uOCAuOCAtNiAwUS0uOCAtLjggMCAtNyIgZmlsbD0iI2ZmZWE5YiIvPgo8ZyBpZD0iYm91Y2xlIiBzdHJva2U9IiM4YTQyMTgiIHN0cm9rZS13aWR0aD0iLjgiPgo8cGF0aCBmaWxsPSJ1cmwoI3BsaSkiIGQ9Ik02MCAyNlE0NyAyNyAzNSA0NEwzMyAzNkwyNCAzNlEzNiAyNCA1NiAyMVoiLz4KPHBhdGggZmlsbD0idXJsKCNwbGkpIiBkPSJNNjEgMjRDNDcgOCAzNCAzIDMxIDE2QzI1IDM2IDQyIDMxIDYxIDI0WiIvPgo8cGF0aCBmaWxsPSIjOWI1MTE4IiBkPSJNNTUgMjRDNDIgMTggMzIgMTkgMzMgMjVRMzYgMzIgNTUgMjQiLz4KPHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmMWFjIiBkPSJNMzIgMTdRMzYgMSA1NiAyMSIvPgo8L2c+PC9kZWZzPgo8cmVjdCB4PSI0IiB5PSI0IiB3aWR0aD0iMTEyIiBoZWlnaHQ9IjExMiIgcng9IjEwIiBzdHJva2U9IiNmZmQ1NzQiIGZpbGw9Im5vbmUiIG9wYWNpdHk9Ii44Ii8+CjxwYXRoIGZpbGw9InVybCgjb3IpIiBkPSJNNTIgMGgxNnYxMjBINTJ6Ii8+CjxwYXRoIGZpbGw9InVybCgjb3IpIiB0cmFuc2Zvcm09InJvdGF0ZSg5MCA2MCA2MCkiIGQ9Ik02MSAwaDE0djEyMEg2MXoiLz4KPGcgZmlsbD0iI2ZmZjNiYSI+CjxjaXJjbGUgY3g9IjIzIiBjeT0iNDgiIHI9IjEuMyIvPjxjaXJjbGUgY3g9Ijk5IiBjeT0iMzciIHI9IjEuMyIvPjxjaXJjbGUgY3g9Ijg2IiBjeT0iMTAzIiByPSIxLjQiLz48Y2lyY2xlIGN4PSIzMCIgY3k9Ijk3IiByPSIxLjUiLz48Y2lyY2xlIGN4PSIxNCIgY3k9IjkwIiByPSIxIi8+PGNpcmNsZSBjeD0iMTA0IiBjeT0iMTA5IiByPSIxIi8+CjwvZz4KPHVzZSB4bGluazpocmVmPSIjZXRvaWxlIiB4PSIxNiIgeT0iMjIiLz48dXNlIHhsaW5rOmhyZWY9IiNldG9pbGUiIHg9IjEwMyIgeT0iNTEiLz48dXNlIHhsaW5rOmhyZWY9IiNldG9pbGUiIHg9Ijk4IiB5PSI5MCIvPjx1c2UgeGxpbms6aHJlZj0iI2V0b2lsZSIgeD0iMjAiIHk9IjEwMyIvPgo8Y2lyY2xlIGN4PSI2MCIgY3k9IjcwIiByPSIzNSIgZmlsbD0iIzI0MGUyMCIgb3BhY2l0eT0iLjQyIi8+CjxjaXJjbGUgY3g9IjYwIiBjeT0iNjgiIHI9IjM1IiBmaWxsPSJ1cmwoI3BsaSkiLz4KPGNpcmNsZSBjeD0iNjAiIGN5PSI2OCIgcj0iMzIiIGZpbGw9IiM3NTExMmIiLz4KPGNpcmNsZSBjeD0iNjAiIGN5PSI2OCIgcj0iMjkiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZkZDg4MSIgc3Ryb2tlLWRhc2hhcnJheT0iMSAzIi8+Cjx1c2UgeGxpbms6aHJlZj0iI2JvdWNsZSIvPjx1c2UgeGxpbms6aHJlZj0iI2JvdWNsZSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTIwIDApIHNjYWxlKC0xIDEpIi8+CjxyZWN0IHg9IjUzIiB5PSIxOCIgd2lkdGg9IjE0IiBoZWlnaHQ9IjEzIiByeD0iNCIgZmlsbD0idXJsKCNvcikiIHN0cm9rZT0iIzk3NDQxMCIvPgo8L3N2Zz4K") center / 100% 100% no-repeat,
+              radial-gradient(ellipse at top left, var(--papier), #370d24 130%);
+  border: 2px solid #ffe6a0;
+  box-shadow: var(--ombre-cadeau);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  line-height: 1;
+  color: #fff3c9;
+  text-shadow: 0 2px 3px #450716;
+  position: relative;
+  /* Centre du médaillon à 68/120 de la hauteur. */
+  grid-template-columns: 100%;
+  grid-template-rows: 13.333% 86.667%;
+  font-size: clamp(1.75rem, 3.8vw, 2.45rem);
+}
+#grille .porte[aria-label^="Jour 24,"]::after {
+  content: "";
+  position: static;
+  border: none;
+  grid-row: 1;
+}
+#grille .porte[aria-label^="Jour 24,"]::before {
+  content: "✦";
+  position: absolute;
+  top: 8%;
+  right: 8%;
+  font-size: .85rem;
+  color: #fff2bf;
+}
+#grille .porte[aria-label^="Jour 24,"].verrouillee {
+  --papier: #424d76;
+}
+#grille .porte[aria-label^="Jour 24,"].verrouillee::before { content: "🔒"; }
+#grille .porte[aria-label^="Jour 24,"].ouverte { --papier: #197354; }
+#grille .porte[aria-label^="Jour 24,"].ouverte::before { content: "✨"; }
+#grille .porte[aria-label^="Jour 24,"].disponible {
+  animation: halo-reveillon 2.8s ease-in-out infinite;
+}
+#grille .porte[aria-label^="Jour 24,"].secousse { animation: secousse .45s ease; }
+#grille .porte[aria-label^="Jour 24,"]:focus-visible {
+  outline: 2px solid var(--creme);
+  outline-offset: 3px;
+}
+@keyframes halo-reveillon {
+  0%, 100% { box-shadow: var(--ombre-cadeau), 0 0 9px #f4c95d66; }
+  50% { box-shadow: var(--ombre-cadeau), 0 0 21px 2px #f4c95dc9; }
+}
+@media (max-width: 480px) {
+  #grille .porte[aria-label^="Jour 24,"] { font-size: 6.1vw; }
+  #grille .porte[aria-label^="Jour 24,"]::before { font-size: 3vw; }
+}
+
+/* Réveillon – chasse au trésor */
+#reveillon .chasse24 { position:relative; overscroll-behavior:contain; overflow-x:hidden; }
+#reveillon .carte-jour { margin:0 1.6rem .5rem; font-variant:small-caps; letter-spacing:.06em }
+#reveillon p { white-space:pre-line; line-height:1.55 }
+#reveillon .ciel24 {
+  background:radial-gradient(ellipse at top,#2b4772,transparent 65%),var(--nuit);
+  border-color:var(--or); color:var(--creme);
+}
+#reveillon .ciel24 :is(h2,.fermer,.carte-jour,.lien-discret,summary,.bilan24) {color:var(--or)}
+#reveillon .fermer {z-index:5}
+#reveillon .bouton-plus {margin:.6rem 0; min-height:46px}
+#reveillon :focus-visible:not(h2) {outline:3px solid #e8ab27; outline-offset:2px}
+#reveillon .chrono24 {font-size:clamp(1.05rem,5vw,1.8rem);color:var(--or);font-variant-numeric:tabular-nums}
+#reveillon .paquet24 {font-size:4rem;animation:flotter-pli 3s ease-in-out infinite}
+#reveillon .piste24 {display:flex;justify-content:center;gap:4%;margin:.9rem auto .3rem}
+#reveillon .piste24 div {width:26%;max-width:92px;padding:.45rem 0;border-radius:12px;border:1px solid var(--or);color:var(--creme);background:var(--vert)}
+#reveillon .piste24 .actif24 {background:linear-gradient(140deg,var(--rouge),var(--rouge-2));animation:pulse 2.4s infinite}
+#reveillon .piste24 .attend24 {background:#32405e;opacity:.8}
+#reveillon .piste24 span {display:block;font-size:1.65rem;margin-bottom:.16rem}
+#reveillon .bilan24 {font-style:italic;color:var(--vert);margin:.3rem 0 .85rem}
+#reveillon video {display:block;margin:auto;max-height:42vh;width:100%;border-radius:12px;background:#0d1729;object-fit:contain}
+#reveillon .secours24 {padding:.8rem;border:1px dashed #bb8b37;border-radius:12px;font-style:italic}
+#reveillon label {display:block;font-weight:bold}
+#reveillon input {display:block;width:min(100%,290px);margin:.6rem auto 0;border-radius:12px;border:1px solid #b78236;background:#fffdf6;padding:.75rem;font:1.12rem Georgia,serif;text-align:center;color:var(--nuit)}
+#reveillon .retour24:not(:empty) {margin-top:.7rem;font-style:italic}
+#reveillon details {text-align:left;border-top:1px solid #c3954a66}
+#reveillon summary {cursor:pointer;padding:.85rem 0;color:var(--rouge-2)}
+#reveillon details p {margin:.1rem 0 1rem}
+#reveillon details details {padding-left:.7rem}
+#reveillon .gain24 {display:grid;place-items:center;font-size:4.5rem;margin:1.2rem 0}
+#reveillon .gain24 > * {grid-area:1/1}
+#reveillon .gain24 b {opacity:0;animation:ouvrirLot24 1s ease-in both}
+#reveillon .gain24 span {animation:apparition .6s .6s both}
+@keyframes ouvrirLot24 {0%,45%{opacity:1}25%{transform:rotate(-9deg)}45%{transform:rotate(8deg)}100%{opacity:0;transform:translateY(-42px) scale(1.4)}}
+#reveillon .phrase24 {font-size:1.6rem;padding:3rem 0;font-style:italic}
+#reveillon .phrase24 span {display:block;animation:apparition .7s ease both}
+#reveillon .photo24 {max-height:33vh;max-width:90%;transform:rotate(-3deg);border:7px solid white;border-bottom-width:22px;box-shadow:var(--ombre);margin:1rem auto 2rem;animation:souvenir-photo .85s both}
+#reveillon .signature24 {font-style:italic;font-size:1.15rem}
+@media(max-width:420px){ #reveillon .chasse24 {padding:1.35rem 1rem} }

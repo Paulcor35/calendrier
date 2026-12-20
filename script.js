@@ -3,7 +3,9 @@
 
   const params = new URLSearchParams(location.search);
   const MOIS = "décembre";
-  const CLE_STOCKAGE = `calendrier-avent-${CONFIG.annee}`;
+  // Le mode strict conserve les sauvegardes déjà présentes sur l’appareil.
+  const modeLibre = CONFIG.mode === "libre";
+  const CLE_STOCKAGE = `calendrier-avent-${CONFIG.annee}` + (modeLibre ? "-essai" : "");
 
   /* ---------- Date du jour (avec ?date=AAAA-MM-JJ pour tester) ---------- */
   function aujourdhui() {
@@ -19,7 +21,8 @@
   const HEURE_OUVERTURE = Number.isFinite(CONFIG.heureOuverture) ? CONFIG.heureOuverture : 0;
 
   function estDeverrouillee(jour) {
-    if (CONFIG.mode === "libre") return true;
+    if (modeLibre) return true;
+    if (jour === 24) return horloge() >= veille;
     return aujourdhui() >= new Date(CONFIG.annee, 11, jour, HEURE_OUVERTURE, 0);
   }
 
@@ -104,7 +107,7 @@
   /* ---------- Grille ---------- */
   function majPorte(bouton, jour) {
     const deverrouillee = estDeverrouillee(jour);
-    const ouverte = ouvertes.has(jour);
+    const ouverte = ouvertes.has(jour) && deverrouillee;
     bouton.classList.toggle("verrouillee", !deverrouillee);
     bouton.classList.toggle("ouverte", ouverte);
     bouton.classList.toggle("disponible", deverrouillee && !ouverte);
@@ -120,6 +123,244 @@
 
   const portes = new Map();
 
+  /* CHASSE DU 24 — personnalisation et médias */
+  const veille = Date.UTC(CONFIG.annee, 11, 24, 22, 59); // 23 h 59 à Paris en décembre
+  const horloge = () => Date.now();
+  const missions = [
+    {
+      titre: "Une première mise en jambes", code: "VANILLE",
+      papier: "Dans la cuisine, au dessus de l'endroit ou tu mets tes bouteilles vides.",
+      indice: "Bravo Sherlock ! Direction la pièce où tu prends le temps de te préparer… Même si, entre nous, tu n’en as pas vraiment besoin. Quelque chose de gourmand s’est glissé parmi tes produits de beauté.",
+      cachette: "Dans le placard de la salle de bain, cherche le paquet n° 1.",
+      succes: "Te voilà en possession d’une poudre verte parfaitement légale.\nIl te reste encore deux cadeaux à découvrir ❤️",
+      cadeau: "Un matcha à la vanille"
+    },
+    {
+      titre: "L’art de la préparation", code: "CEREMONIE",
+      papier: "Dans la salle de bain, sous ton sac à linge salle.",
+      indice: "Rends-toi à l’endroit où tu passes tes nuits et où tu pourrais aussi passer une bonne partie de tes journées. Il va falloir te mettre à quatre pattes… Promis, ce n’est pas un monstre !",
+      cachette: "Regarde sous le lit, du côté des pieds. C’est le paquet n° 2.",
+      succes: "Le bol, le fouet, le tamis… Tu as maintenant tout ce qu’il faut. Je me porte volontaire pour la première dégustation !\n\nIl reste un cadeau. Celui-là est un peu différent. ❤️",
+      cadeau: "Le coffret cérémonie"
+    },
+    {
+      titre: "Une dernière surprise", code: "NOUS",
+      papier: "Sous ta chaudière mimi !",
+      indice: "Retourne là où tout a commencé ce soir. Là où on prépare de bonnes choses, où on partage des moments et où j’espère qu’on se créera encore beaucoup de souvenirs. Prends ton temps pour ouvrir ce dernier cadeau. ❤️",
+      cachette: "Dans la cuisine, derrière les plats du fond du placard, cherche un petit sac. Ouvre-le et lis la lettre jusqu’au bout.",
+      succes: "Tu as retrouvé les trois cadeaux. Merci d’avoir joué le jeu jusqu’au bout. ❤️",
+      cadeau: "Le petit sac"
+    }
+  ];
+  const cleJeu = CLE_STOCKAGE + "-chasse-v1";
+  const nuit = document.createElement("dialog");
+  nuit.id = "reveillon";
+  nuit.setAttribute("aria-labelledby", "titre24");
+  document.body.appendChild(nuit);
+  let etape = 0, lecture = -1, delai, tic, memoire = true;
+  try {
+    const n = Number(localStorage.getItem(cleJeu));
+    if (Number.isInteger(n) && n >= 0 && n <= 7) etape = n;
+    localStorage.setItem(cleJeu, String(etape));
+  } catch { memoire = false; }
+
+  // 0 introduction, 1/3/5 recherches, 2/4/6 réussites, 7 conclusion.
+  const courant = () => lecture >= 0 ? lecture : etape;
+  function avancer(n) {
+    if (lecture >= 0) lecture = n === 7 ? -1 : n;
+    else {
+      etape = n;
+      try { localStorage.setItem(cleJeu, String(n)); } catch { memoire = false; }
+    }
+    pageJeu();
+  }
+  function viderJeu() {
+    clearTimeout(delai);
+    clearTimeout(tic);
+    const v = nuit.querySelector("video");
+    if (v) { v.pause(); v.removeAttribute("src"); v.load(); }
+    nuit.replaceChildren();
+  }
+  nuit.addEventListener("close", () => {
+    if (!nuit.open) { viderJeu(); lecture = -1; }
+  });
+  const noeud = (parent, tag, classe, texte) => {
+    const e = document.createElement(tag);
+    if (classe) e.className = classe;
+    if (texte !== undefined) e.textContent = texte;
+    parent.appendChild(e);
+    return e;
+  };
+  function action(parent, texte, clic, discret = false) {
+    const b = noeud(parent, "button", discret ? "lien-discret" : "bouton-plus", texte);
+    b.type = "button";
+    b.addEventListener("click", clic);
+    return b;
+  }
+  function carteJeu(titre, rubrique, sombre = false) {
+    viderJeu();
+    const carte = noeud(nuit, "article", "carte chasse24" + (sombre ? " ciel24" : ""));
+    const fermer = action(carte, "×", () => nuit.close());
+    fermer.className = "fermer";
+    fermer.setAttribute("aria-label", "Fermer");
+    noeud(carte, "p", "carte-jour", rubrique);
+    const h = noeud(carte, "h2", "", titre);
+    h.id = "titre24";
+    h.tabIndex = -1;
+    if (!nuit.open) nuit.showModal();
+    h.focus({preventScroll:true});
+    return carte;
+  }
+  function attente24() {
+    const carte = carteJeu("Patience, petite curieuse…", "24 décembre  ✦  Le réveillon", true);
+    noeud(carte, "div", "paquet24", "🎁");
+    noeud(carte, "p", "", "Tu pensais vraiment que la dernière case serait aussi facile à ouvrir que les autres ?");
+    const compteur = noeud(carte, "div", "chrono24");
+    compteur.setAttribute("role", "timer");
+    const phrase = noeud(carte, "p", "", "Rendez-vous le 24 décembre à 23 h 59, heure de Paris.\nPromis, l’attente en vaut la peine. ❤️");
+    function actualiser() {
+      if (!nuit.open || !carte.isConnected) return;
+      const s = Math.ceil((veille - horloge()) / 1000);
+      if (s <= 0) {
+        majPorte(portes.get(24), 24);
+        compteur.textContent = "C’est l’heure !";
+        phrase.textContent = "Ta dernière surprise est prête.";
+        action(carte, "Déballer mon cadeau", () => {
+          nuit.close();
+          cliquer(24, portes.get(24));
+        }).focus();
+        return;
+      }
+      const deux = v => String(v).padStart(2, "0");
+      compteur.textContent = (s >= 86400 ? Math.floor(s/86400)+" j  " : "") +
+        deux(Math.floor(s/3600)%24)+" h "+deux(Math.floor(s/60)%60)+" min "+deux(s%60)+" s";
+      tic = setTimeout(actualiser, Math.min(1000, veille - horloge()));
+    }
+    actualiser();
+  }
+  function surveiller24() {
+    majPorte(portes.get(24),24);
+    if (horloge() < veille) setTimeout(surveiller24, Math.min(60000, Math.max(50, veille-horloge())));
+  }
+
+
+  function video24(carte, nom, titre, remplacement) {
+    const bloc = noeud(carte, "div", "media24");
+    const film = noeud(bloc, "video");
+    film.controls = film.playsInline = true;
+    film.preload = "metadata";
+    film.setAttribute("aria-label", titre);
+    film.addEventListener("error", () => {
+      if (!bloc.isConnected || !film.hasAttribute("src")) return;
+      film.hidden = true;
+      noeud(bloc, "p", "secours24", remplacement);
+    }, {once:true});
+    film.src = "videos/jour-24-" + nom + ".mp4";
+  }
+  function progression(carte, valides) {
+    const barre = noeud(carte, "div", "piste24");
+    barre.setAttribute("aria-hidden", "true");
+    missions.forEach((m,i) => {
+      const etat = i < valides ? "trouve24" : i === valides ? "actif24" : "attend24";
+      const caseJeu = noeud(barre, "div", etat);
+      noeud(caseJeu, "span", "", i < valides ? ["🍵","🥣","💌"][i] : i === valides ? "🎁" : "🔒");
+      noeud(caseJeu, "small", "", i < valides ? "Trouvé" : "N° "+(i+1));
+    });
+    noeud(carte, "p", "bilan24", valides+" / 3 "+(valides === 1 ? "cadeau retrouvé" : "cadeaux retrouvés"));
+  }
+  function aide24(carte, question, reponse) {
+    const details = noeud(carte, "details");
+    noeud(details, "summary", "", question);
+    noeud(details, "p", "", reponse);
+    return details;
+  }
+  function code24(texte) {
+    return texte.normalize("NFD").replace(/[\u0300-\u036f\s]/g,"").toUpperCase();
+  }
+  function mission24(carte, i, m) {
+    progression(carte, i);
+    video24(carte, "mission-"+(i+1), "Cachette du Post-it n° "+(i+1), "La vidéo joue à cache-cache… Ouvre le premier indice un peu plus bas.");
+    noeud(carte, "p", "", "Retrouve le Post-it de la vidéo, puis suis son énigme. " +
+      (i === 2 ? "Prends le temps de lire la lettre avant de revenir ici. ❤️" : "Le code est sur ton paquet."));
+    const form = noeud(carte, "form");
+    const label = noeud(form, "label", "", "Code secret du cadeau n° "+(i+1));
+    label.htmlFor = "code24";
+    const champ = noeud(form, "input");
+    champ.id = "code24";
+    champ.autocomplete = "off";
+    champ.spellcheck = false;
+    champ.maxLength = 60;
+    champ.placeholder = "Ton mot secret";
+    const retour = noeud(form, "div", "retour24");
+    retour.setAttribute("role", "status");
+    const ok = noeud(form, "button", "bouton-plus", "Valider mon code");
+    ok.type = "submit";
+    let essais = 0;
+    form.addEventListener("submit", e => {
+      e.preventDefault();
+      if (code24(champ.value) === code24(m.code)) { avancer(2*i+2); return; }
+      retour.textContent = ["Mes lutins ne connaissent pas ce mot… Réessaie !","Presque, Sherlock ! Vérifie les lettres du code.","Un petit coup de pouce ? Les indices sont juste en dessous."][essais++ % 3];
+      champ.select();
+    });
+    aide24(carte, "Je ne trouve pas le Post-it", m.papier);
+    aide24(carte, "Relire l’énigme", m.indice);
+    aide24(carte, "Où est caché le cadeau ?", m.cachette);
+    const secours = aide24(carte, "J’ai le cadeau, mais le code manque", "Si l’étiquette s’est perdue, voici le mot à saisir.");
+    aide24(secours, "Afficher le code de secours", m.code);
+  }
+  function conclusion24() {
+    const carte = carteJeu("La dernière case", "24 décembre  ✦  3 cadeaux retrouvés", true);
+    const phrases = ["24 jours…","24 petites surprises…","3 cadeaux cachés…","Et une lettre pour toi…"];
+    const ligne = noeud(carte,"p","phrase24");
+    ligne.setAttribute("aria-live","polite");
+    let i = 0;
+    function suite() {
+      if (!carte.isConnected || !nuit.open) return;
+      if (i < phrases.length && !mouvementReduit()) {
+        ligne.replaceChildren();
+        noeud(ligne,"span","",phrases[i++]);
+        delai = setTimeout(suite, 1850);
+        return;
+      }
+      ligne.remove();
+      carte.querySelector("h2").textContent = "Joyeux Noël Aurélie ❤️";
+      const photo = noeud(carte, "img", "photo24");
+      photo.alt = "Aurélie et Paul";
+      photo.hidden = true;
+      photo.onload = () => { photo.hidden = false; };
+      photo.src = "images/jour-24.jpg";
+      noeud(carte,"p","signature24","La dernière case de ce calendrier, mais peut-être le début d’une très belle histoire…\n\nPaul");
+      action(carte,"Revoir l’aventure", () => { lecture = 0; pageJeu(); });
+      pluieDeCoeurs(carte);
+    }
+    suite();
+  }
+  function pageJeu() {
+    const n = courant();
+    if (n === 7) return conclusion24();
+    const i = Math.floor((n-1)/2), m = missions[i];
+    const carte = carteJeu(n === 0 ? "Opération Noël" : n%2 ? m.titre : m.cadeau,
+      n === 0 ? "24 décembre  ✦  La dernière mission" : "Mission "+(i+1)+" sur 3", i === 2);
+    if (!memoire) noeud(carte,"p","secours24","La sauvegarde est indisponible. Garde cette page ouverte.");
+    if (!n) {
+      video24(carte, "intro", "Paul présente la chasse au trésor", "Bonsoir Aurélie ! J’ai profité de mon passage pour cacher trois surprises dans ton appartement. À toi de jouer, petite détective !");
+      noeud(carte, "p", "", "Trois vidéos, trois Post-it, trois cadeaux. Suis les indices dans l’ordre et entre le code de chaque cadeau pour découvrir la suite. Pas de triche, je te connais…");
+      progression(carte, 0);
+      action(carte, "Commencer l’aventure", () => avancer(1));
+    } else if (n%2) mission24(carte, i, m);
+    else {
+      progression(carte, i+1);
+      const paquet = noeud(carte, "div", "gain24");
+      noeud(paquet, "span", "", ["🍵","🥣","💌"][i]);
+      noeud(paquet, "b", "", "🎁");
+      noeud(carte, "p", "", m.succes);
+      action(carte, ["Continuer l’aventure","Découvrir la dernière mission","Terminer la chasse"][i], () => avancer(n+1));
+      pluieDeCoeurs(carte);
+    }
+    if (lecture >= 0) action(carte, "Retour à la conclusion", () => avancer(7), true);
+  }
+
+
   ordreDesJours().forEach((jour) => {
     const b = document.createElement("button");
     b.type = "button";
@@ -132,6 +373,22 @@
     grille.appendChild(b);
   });
 
+  if (modeLibre) {
+    // Réinitialise uniquement la chasse d’essai, pas les autres cases.
+    action(document.querySelector(".pied"), "Réinitialiser le test du 24", () => {
+      lecture = -1;
+      etape = 0;
+      ouvertes.delete(24);
+      sauverOuvertes(ouvertes);
+      try { localStorage.setItem(cleJeu, "0"); } catch { memoire = false; }
+      majPorte(portes.get(24), 24);
+      afficherToast("Test réinitialisé. Ouvre la case 24 pour recommencer.");
+    });
+  } else {
+    surveiller24();
+  }
+  window.addEventListener("pageshow", () => majPorte(portes.get(24),24));
+
   /* ---------- Interactions ---------- */
   function afficherToast(texte) {
     toast.textContent = texte;
@@ -142,6 +399,7 @@
 
   function cliquer(jour, bouton) {
     if (!estDeverrouillee(jour)) {
+      if (jour === 24) return attente24();
       bouton.classList.remove("secousse");
       void bouton.offsetWidth; // relance l'animation
       bouton.classList.add("secousse");
@@ -149,10 +407,129 @@
       afficherToast(`Patience… cette porte s'ouvrira le ${jour} ${MOIS}${heure} 🎄`);
       return;
     }
-    ouvrir(jour);
-    ouvertes.add(jour);
-    sauverOuvertes(ouvertes);
-    majPorte(bouton, jour);
+    const reveler = () => {
+      if (jour === 24) pageJeu();
+      else ouvrir(jour);
+      ouvertes.add(jour);
+      sauverOuvertes(ouvertes);
+      majPorte(bouton, jour);
+    };
+    if (jour === 24) deballer(bouton, reveler);
+    else reveler();
+  }
+
+  /* 24 décembre – animation indépendante du contenu de la carte. */
+  function deballer(porte, reveler) {
+    const scene = document.createElement("dialog");
+    if (mouvementReduit() || !scene.showModal) return reveler();
+    const depart = porte.getBoundingClientRect();
+    scene.setAttribute("aria-label", "Ouverture du cadeau du 24 décembre");
+    scene.style.cssText = "width:min(54vw,34vh,248px);aspect-ratio:1;overflow:visible";
+    scene.innerHTML = `
+      <svg aria-hidden="true" viewBox="0 0 120 120" style="display:block;width:100%;overflow:visible;pointer-events:none">
+        <defs>
+        <linearGradient id="noel24-or"><stop stop-color="#b66a16"/><stop offset=".18" stop-color="#f8cc69"/><stop offset=".37" stop-color="#fff5c3"/><stop offset=".72" stop-color="#e7a639"/><stop offset=".94" stop-color="#ffdc77"/><stop offset="1" stop-color="#ac5c17"/></linearGradient>
+        <linearGradient id="noel24-pli" x2=".28" y2="1"><stop stop-color="#fff7c0"/><stop offset=".45" stop-color="#fbd073"/><stop offset="1" stop-color="#b4630e"/></linearGradient>
+        <path id="noel24-etoile" d="M0 -7Q.8 -.8 6 0Q.8 .8 0 7Q-.8 .8 -6 0Q-.8 -.8 0 -7" fill="#ffea9b"/>
+        <g id="noel24-boucle" stroke="#8a4218" stroke-width=".8">
+        <path fill="url(#noel24-pli)" d="M60 26Q47 27 35 44L33 36L24 36Q36 24 56 21Z"/>
+        <path fill="url(#noel24-pli)" d="M61 24C47 8 34 3 31 16C25 36 42 31 61 24Z"/>
+        <path fill="#9b5118" d="M55 24C42 18 32 19 33 25Q36 32 55 24"/>
+        <path fill="none" stroke="#fff1ac" d="M32 17Q36 1 56 21"/>
+        </g>
+        <linearGradient id="noel24-papier" x2=".7" y2="1"><stop stop-color="#df2546"/><stop offset="1" stop-color="#800d24"/></linearGradient>
+        <radialGradient id="noel24-feu"><stop stop-color="#fff"/><stop offset=".24" stop-color="#fff5c3"/><stop offset="1" stop-color="#ffab23" stop-opacity="0"/></radialGradient></defs><g data-piece="lueur"><circle r="82" fill="url(#noel24-feu)"/></g>
+        <g data-piece="bas"><rect x="3" y="26" width="114" height="93" rx="8" fill="url(#noel24-papier)" stroke="#ffdc77"/>
+        <rect x="7" y="30" width="106" height="85" rx="6" fill="none" stroke="#fdd881"/>
+        <g fill="#fff3ba">
+        <circle cx="23" cy="48" r="1.3"/><circle cx="99" cy="37" r="1.3"/><circle cx="86" cy="103" r="1.4"/><circle cx="30" cy="97" r="1.5"/><circle cx="14" cy="90" r="1"/><circle cx="104" cy="109" r="1"/>
+        </g>
+        <use href="#noel24-etoile" x="103" y="51"/><use href="#noel24-etoile" x="98" y="90"/><use href="#noel24-etoile" x="20" y="103"/>
+        <path d="M5 30H115" stroke="#fff1ba" stroke-width="3"/></g>
+        <g data-piece="haut"><rect x="0" y="0" width="120" height="30" rx="6" fill="url(#noel24-papier)" stroke="#ffdc77"/><rect x="4" y="4" width="112" height="22" rx="4" fill="none" stroke="#ffdc77"/><use href="#noel24-etoile" x="16" y="15"/><use href="#noel24-etoile" x="104" y="15"/></g>
+        <g data-piece="bande"><path fill="url(#noel24-or)" d="M52 0h16v120H52z"/></g>
+        <g data-piece="lienG"><rect x="61" y="0" width="14" height="60" transform="rotate(90 60 60)" fill="url(#noel24-or)"/></g>
+        <g data-piece="lienD"><rect x="61" y="60" width="14" height="60" transform="rotate(90 60 60)" fill="url(#noel24-or)"/></g>
+        <g data-piece="medaille"><circle cx="60" cy="70" r="35" fill="#240e20" opacity=".42"/>
+        <circle cx="60" cy="68" r="35" fill="url(#noel24-pli)"/>
+        <circle cx="60" cy="68" r="32" fill="#75112b"/>
+        <circle cx="60" cy="68" r="29" fill="none" stroke="#fdd881" stroke-dasharray="1 3"/>
+        <text x="60" y="80" text-anchor="middle" fill="#fff3c9" font-family="Georgia,serif" font-weight="bold" font-size="35">24</text></g>
+        <g data-piece="boucleG"><use href="#noel24-boucle"/></g>
+        <g data-piece="boucleD"><use href="#noel24-boucle" transform="translate(120 0) scale(-1 1)"/></g>
+        <g data-piece="centre"><rect x="53" y="18" width="14" height="13" rx="4" fill="url(#noel24-or)" stroke="#974410"/>
+        </g>
+        
+      </svg>`;
+    document.body.appendChild(scene);
+    const svg = scene.querySelector("svg");
+    const parties = {};
+    svg.querySelectorAll("[data-piece]").forEach(n => { parties[n.dataset.piece] = n; });
+    const etoiles = Array.from({length: 32}, (_, i) => {
+      const n = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      n.setAttribute("d", i % 5 ? "M0 -6Q.7 -.6 5 0Q.7 .6 0 6Q-.7 .6 -5 0Q-.7 -.6 0 -6" :
+        "M0 5C-11 -2 -4 -8 0 -4C4 -8 11 -2 0 5");
+      n.setAttribute("fill", i % 5 ? (i % 2 ? "#fff6ce" : "#ffd16a") : "#ff7881");
+      svg.appendChild(n);
+      return n;
+    });
+    let trame, fini = false;
+    function terminer(afficher) {
+      if (fini) return;
+      fini = true;
+      cancelAnimationFrame(trame);
+      scene.close();
+      scene.remove();
+      if (afficher) reveler();
+    }
+    scene.addEventListener("cancel", e => { e.preventDefault(); terminer(false); });
+    scene.addEventListener("close", () => terminer(false));
+    scene.showModal();
+    const cible = svg.getBoundingClientRect();
+    const dx = depart.left + depart.width / 2 - cible.left - cible.width / 2;
+    const dy = depart.top + depart.height / 2 - cible.top - cible.height / 2;
+    const ratio = depart.width / (cible.width || 1);
+    const debut = performance.now();
+
+    function dessiner(temps) {
+      const t = temps - debut;
+      const phase = (debut, duree) => Math.min(1, Math.max(0, (t - debut) / duree));
+      const doux = x => x * x * (3 - 2 * x);
+      const arrivee = doux(phase(0, 620));
+      const reste = 1 - arrivee;
+      const sortie = doux(phase(2370, 400));
+      const zoom = (ratio * reste + arrivee + .085 * Math.sin(arrivee * Math.PI)) * (1 - .12 * sortie);
+      svg.style.transform = `translate(${dx*reste}px,${dy*reste}px) scale(${zoom})`;
+      svg.style.opacity = 1 - sortie;
+      const noeud = doux(phase(670, 610));
+      const ruban = doux(phase(970, 580));
+      const lever = 1 - (1 - phase(1520, 800)) ** 3;
+      const piece = (nom, tr, op = 1) => {
+        parties[nom].setAttribute("transform", tr);
+        parties[nom].setAttribute("opacity", op);
+      };
+      for (const sens of [-1, 1]) {
+        const cote = sens < 0 ? "G" : "D";
+        piece("boucle"+cote, `translate(${sens*68*noeud} ${36*noeud*noeud-17*noeud}) rotate(${sens*76*noeud} 60 24)`, 1-noeud**3);
+        piece("lien"+cote, `translate(${sens*80*ruban} ${45*ruban*ruban}) rotate(${sens*45*ruban} 60 68)`, 1-ruban**3);
+      }
+      piece("centre", `translate(60 24) scale(${1-noeud}) translate(-60 -24)`);
+      piece("bande", `translate(60 120) scale(${1-ruban} 1) translate(-60 -120)`);
+      piece("medaille", `translate(0 ${22*lever})`);
+      piece("bas", `translate(0 ${22*lever})`);
+      piece("haut", `translate(${26*lever} ${-84*lever+4*Math.sin(noeud*Math.PI)}) rotate(${lever*24} 60 25)`, 1-doux(phase(1850,440)));
+      piece("lueur", `translate(60 36) scale(${lever*1.35})`, lever*(1-phase(1990,630)));
+      etoiles.forEach((n, i) => {
+        const p = phase(1540+(i*83)%310, 930);
+        const x = 60 + (i*37%137-68)*1.8*p;
+        const y = 33 - (146+i*23%145)*p + 203*p*p;
+        const taille = Math.sin(Math.PI*p)*(.46+(i%7)*.105);
+        n.setAttribute("transform", `translate(${x} ${y}) rotate(${i%5 ? 165*p : x/3-20}) scale(${taille})`);
+      });
+      if (t >= 2770) terminer(true);
+      else trame = requestAnimationFrame(dessiner);
+    }
+    dessiner(debut);
   }
 
   function ouvrir(jour) {
