@@ -308,8 +308,15 @@ const JOURS = {
   },
   23: {
     titre: "Le plus beau cadeau",
-    message: "Noël approche, mais mon plus beau cadeau, je l'ai déjà : c'est toi.",
+    message: "Noël approche, mais mon plus beau cadeau, je l’ai déjà.",
     image: "images/jour-23.jpg",
+    alt: "Nous deux",
+    courrier: {
+      titre: "Un message du pôle Nord",
+      intro: "J’ai reçu un message assez inattendu ce matin… Apparemment, il ne m’était pas destiné.",
+      video: "videos/jour-23.mp4",
+      chute: "C’est toi. ❤️",
+    },
   },
   24: {
     titre: "Surprise !!",

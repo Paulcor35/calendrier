@@ -866,3 +866,78 @@ a.bouton-plus { text-decoration: none; }
   .annonce-tampon, .annonce-apres { opacity: 1 !important; }
   .annonce-avant { text-decoration-color: var(--rouge) !important; }
 }
+
+/* 23 décembre · Le courrier du pôle Nord */
+#courrier { position: relative; margin: .8rem auto 0; }
+#lettre {
+  display: block; width: 100%; padding: 0; border: 0; background: none;
+  color: var(--rouge-2); cursor: pointer; font: italic 1rem Georgia, serif;
+  -webkit-tap-highlight-color: transparent;
+}
+#lettre:focus-visible { outline: 2px dashed var(--rouge); outline-offset: 3px; }
+.pli {
+  display: block; position: relative; width: min(72%, 236px); aspect-ratio: 1.65;
+  margin: 4.5rem auto 1.4rem; border-radius: 6px; background: #710e1b;
+  box-shadow: 0 10px 18px #56182244; perspective: 700px;
+  animation: flotter-pli 3s ease-in-out infinite;
+}
+.pli::before, .pli::after, .rabat {
+  content: ""; position: absolute; inset: 0; border-radius: inherit;
+}
+.pli::before {
+  background: linear-gradient(110deg,#b61323,#db2735); z-index: 2;
+  clip-path: polygon(0 0,50% 56%,100% 0,100% 100%,0 100%);
+}
+.pli::after {
+  z-index: 3; background: linear-gradient(#ee3842,var(--rouge-2));
+  clip-path: polygon(0 100%,50% 43%,100% 100%);
+}
+.rabat {
+  z-index: 4; transform-origin: top; background: linear-gradient(#d01f32,#940a17);
+  clip-path: polygon(0 0,100% 0,50% 63%); transition: transform .68s, z-index 0s .34s;
+}
+.rabat::before {
+  content: ""; position: absolute; inset: 0; background: var(--or);
+  clip-path: polygon(0 3%,50% 59%,100% 3%,100% 5%,50% 61%,0 5%);
+}
+.sceau {
+  position: absolute; z-index: 5; top: 57%; left: 50%; transform: translate(-50%,-50%);
+  display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%;
+  font: 26px Georgia,serif; color: #931525; border: 4px double #936212;
+  background: linear-gradient(125deg,#fff1ad,var(--or),#d18b26);
+  box-shadow: 0 3px 6px #55081899; transition: .25s;
+}
+.papier {
+  position: absolute; z-index: 1; inset: 5%; border-radius: 4px; background: var(--creme);
+  font: italic 1.1rem/1.5 Georgia,serif; padding-top: 6%; outline: 1px solid #d5aa52;
+  outline-offset: -6px; transition: transform .6s .6s;
+}
+.deplie .pli { animation: none; }
+.deplie .sceau { opacity: 0; transform: translate(-50%,-50%) scale(1.45); }
+.deplie .rabat { transform: rotateX(180deg); z-index: 0; }
+.deplie .papier { transform: translateY(-53%); }
+.deplie .invitation { visibility: hidden; }
+#liaison { margin: -1.3rem 0 0; font-style: italic; color: var(--rouge-2); }
+#liaison::after {
+  content: ""; display: block; height: 3px; width: 50%; margin: .6rem auto;
+  background: var(--or); transform-origin: left; animation: liaison-nord 2s ease-out;
+}
+#film { display: block; width: 100%; max-height: 55vh; border-radius: 12px; background: var(--nuit); }
+#info-film { font-style: italic; line-height: 1.45; }
+#souvenir { position: relative; animation: apparition .6s ease both; }
+#souvenir figure {
+  width: fit-content; max-width: 90%; margin: 1.4rem auto 1.7rem; background: white;
+  padding: .55rem .55rem 1.7rem; box-shadow: 0 5px 16px #30151935;
+  transform: rotate(-3deg); animation: souvenir-photo .85s ease-out both;
+}
+#souvenir img { display: block; max-width: 100%; max-height: 40vh; margin: auto; }
+#souvenir strong {
+  display: block; margin-top: .5rem; font-size: 1.65rem; color: var(--rouge-2);
+  animation: apparition .8s .9s both;
+}
+@keyframes flotter-pli { 50% { transform: translateY(-6px) rotate(-2deg); } }
+@keyframes liaison-nord { from { transform: scaleX(0); } }
+@keyframes souvenir-photo { from { opacity: 0; transform: translateY(28px) rotate(5deg); } }
+@media (prefers-reduced-motion: reduce) {
+  #courrier *, #courrier *::after { animation: none !important; transition: none !important; }
+}

@@ -34,6 +34,28 @@
       </figure>
       <h2 id="fenetre-titre"></h2>
       <p id="fenetre-message" class="carte-message"></p>
+      <section id="courrier" hidden>
+        <button id="lettre" type="button">
+          <span class="pli" aria-hidden="true">
+            <span class="papier">✦ &nbsp; Pôle Nord &nbsp; ✦<br>Pour toi</span>
+            <span class="rabat"></span><span class="sceau">♥</span>
+          </span>
+          <span class="invitation">Touche le sceau pour ouvrir la lettre</span>
+        </button>
+        <p id="liaison" role="status" hidden>Connexion au pôle Nord…</p>
+        <div id="projection" hidden>
+          <video id="film" playsinline controls preload="metadata" aria-label="Message du Père Noël"></video>
+          <p id="info-film" role="status"></p>
+          <button type="button" class="lien-discret" id="suite-film">Découvrir la suite</button>
+        </div>
+        <div id="souvenir" hidden aria-live="polite">
+          <figure hidden><img alt=""></figure>
+          <p class="carte-message"></p>
+          <strong></strong>
+          <button type="button" class="lien-discret" id="revoir">Revoir le message du Père Noël</button>
+        </div>
+      </section>
+
       <div id="annonce" class="annonce" hidden>
         <p class="annonce-avant"><span id="annonce-avant"></span></p>
         <span id="annonce-tampon" class="annonce-tampon"></span>

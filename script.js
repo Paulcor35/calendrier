@@ -161,7 +161,7 @@
     elTitre.textContent = contenu.titre || `Jour ${jour}`;
     elMessage.textContent = contenu.message || "";
 
-    if (contenu.image) {
+    if (contenu.image && !contenu.courrier) {
       elFigure.hidden = false;
       elImage.alt = contenu.alt || contenu.titre || "";
       elImage.onerror = () => { elFigure.hidden = true; };
@@ -187,10 +187,104 @@
     preparerChoix(contenu.choix, jour);
     preparerDevinette(contenu.devinette, jour);
     preparerAnnonce(contenu.annonce);
+    preparerCourrier(contenu);
 
     if (typeof fenetre.showModal === "function") fenetre.showModal();
     else fenetre.setAttribute("open", "");
   }
+
+  /* ---------- Lettre du pôle Nord ---------- */
+  const courrier = document.getElementById("courrier");
+  const lettre = document.getElementById("lettre");
+  const liaison = document.getElementById("liaison");
+  const projection = document.getElementById("projection");
+  const film = document.getElementById("film");
+  const infoFilm = document.getElementById("info-film");
+  const suiteFilm = document.getElementById("suite-film");
+  const souvenir = document.getElementById("souvenir");
+  const revoir = document.getElementById("revoir");
+  let envoiNoel = null;
+  let transitionLettre;
+
+  function fermerCourrier() {
+    clearTimeout(transitionLettre);
+    envoiNoel = null;
+    courrier.hidden = true;
+    lettre.classList.remove("deplie");
+    lettre.disabled = false;
+    liaison.hidden = projection.hidden = souvenir.hidden = true;
+    souvenir.querySelectorAll(".roue-coeur-vole").forEach(n => n.remove());
+    if (film.hasAttribute("src")) {
+      film.pause();
+      film.removeAttribute("src");
+      film.load();
+    }
+  }
+
+  function preparerCourrier(contenu) {
+    fermerCourrier();
+    if (!contenu.courrier) return;
+    envoiNoel = contenu;
+    courrier.hidden = lettre.hidden = false;
+    elMessage.textContent = contenu.courrier.intro;
+    elTitre.textContent = contenu.courrier.titre;
+    souvenir.querySelector("p").textContent = contenu.message;
+    souvenir.querySelector("strong").textContent = contenu.courrier.chute;
+    const photo = souvenir.querySelector("img");
+    photo.parentElement.hidden = true;
+    photo.onload = () => { photo.parentElement.hidden = false; };
+    photo.onerror = () => { photo.parentElement.hidden = true; };
+    photo.alt = contenu.alt || "Nous deux";
+    if (contenu.image) photo.src = contenu.image;
+    else photo.removeAttribute("src");
+  }
+
+  function etapeCourrier(titre, texte, cible) {
+    elTitre.textContent = titre;
+    elMessage.textContent = texte;
+    fenetre.querySelector(".carte").scrollTop = 0;
+    cible.focus({ preventScroll: true });
+  }
+
+  function projeter() {
+    if (!envoiNoel || !fenetre.open) return;
+    const c = envoiNoel.courrier;
+    lettre.hidden = liaison.hidden = souvenir.hidden = true;
+    projection.hidden = film.hidden = false;
+    infoFilm.textContent = "Monte un peu le son et appuie sur lecture ♫";
+    etapeCourrier(c.titre, "", film);
+    film.src = c.video;
+    film.load();
+  }
+
+  lettre.addEventListener("click", () => {
+    lettre.disabled = true;
+    lettre.classList.add("deplie");
+    liaison.hidden = false;
+    transitionLettre = setTimeout(projeter, mouvementReduit() ? 0 : 2100);
+  });
+
+  film.addEventListener("error", () => {
+    if (!envoiNoel || projection.hidden || !film.error) return;
+    film.hidden = true;
+    infoFilm.textContent = "La vidéo n’a pas pu arriver jusqu’ici… Mais il reste un petit mot pour toi 💌";
+    suiteFilm.focus({ preventScroll: true });
+  });
+  film.addEventListener("playing", () => { infoFilm.textContent = ""; });
+
+  function revelerSouvenir() {
+    if (!envoiNoel || projection.hidden || !fenetre.open) return;
+    film.pause();
+    projection.hidden = true;
+    souvenir.hidden = false;
+    etapeCourrier(envoiNoel.titre, "", revoir);
+    pluieDeCoeurs(souvenir);
+  }
+
+  film.addEventListener("ended", revelerSouvenir);
+  suiteFilm.addEventListener("click", revelerSouvenir);
+  revoir.addEventListener("click", projeter);
+  fenetre.addEventListener("close", () => { if (!fenetre.open) fermerCourrier(); });
 
   /* ---------- Composer un sandwich (couches qui s'empilent + ticket de caisse) ---------- */
   const zoneSw = document.getElementById("zone-sandwich");
