@@ -131,7 +131,7 @@
       titre: "Une première mise en jambes", code: "VANILLE",
       papier: "Dans la cuisine, au dessus de l'endroit ou tu mets tes bouteilles vides.",
       indice: "Bravo Sherlock ! Direction la pièce où tu prends le temps de te préparer… Même si, entre nous, tu n’en as pas vraiment besoin. Quelque chose de gourmand s’est glissé parmi tes produits de beauté.",
-      cachette: "Dans le placard de la salle de bain, cherche le paquet n° 1.",
+      cachette: "Dans le placard du bas de la salle de bain au fond, cherche le paquet n° 1.",
       succes: "Te voilà en possession d’une poudre verte parfaitement légale.\nIl te reste encore deux cadeaux à découvrir ❤️",
       cadeau: "Un matcha à la vanille"
     },
@@ -139,7 +139,7 @@
       titre: "L’art de la préparation", code: "CEREMONIE",
       papier: "Dans la salle de bain, sous ton sac à linge salle.",
       indice: "Rends-toi à l’endroit où tu passes tes nuits et où tu pourrais aussi passer une bonne partie de tes journées. Il va falloir te mettre à quatre pattes… Promis, ce n’est pas un monstre !",
-      cachette: "Regarde sous le lit, du côté des pieds. C’est le paquet n° 2.",
+      cachette: "Regarde sous le lit, de mon côté. C’est le paquet n° 2.",
       succes: "Le bol, le fouet, le tamis… Tu as maintenant tout ce qu’il faut. Je me porte volontaire pour la première dégustation !\n\nIl reste un cadeau. Celui-là est un peu différent. ❤️",
       cadeau: "Le coffret cérémonie"
     },
@@ -147,7 +147,7 @@
       titre: "Une dernière surprise", code: "NOUS",
       papier: "Sous ta chaudière mimi !",
       indice: "Retourne là où tout a commencé ce soir. Là où on prépare de bonnes choses, où on partage des moments et où j’espère qu’on se créera encore beaucoup de souvenirs. Prends ton temps pour ouvrir ce dernier cadeau. ❤️",
-      cachette: "Dans la cuisine, derrière les plats du fond du placard, cherche un petit sac. Ouvre-le et lis la lettre jusqu’au bout.",
+      cachette: "Dans la cuisine, au dessus de ton placard à nourriture, cherche un petit sac. Ouvre-le et lis la lettre jusqu’au bout.",
       succes: "Tu as retrouvé les trois cadeaux. Merci d’avoir joué le jeu jusqu’au bout. ❤️",
       cadeau: "Le petit sac"
     }
